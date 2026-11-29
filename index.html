@@ -623,11 +623,49 @@
     ];
 
     const STAGES = [
-      { id: 1, title: "阶段 1 · 软件机器透明化", tag: "打破底层黑盒", sub: "看懂点一下按钮背后发生了什么，从此环境变量、缓存、部署不再发蒙" },
-      { id: 2, title: "阶段 2 · 工程骨架与老板拍板力", tag: "告别盲选“你决定”", sub: "吃透整数分、幂等保险丝、状态机与技术选型天平，一眼听出方案隐形坑" },
-      { id: 3, title: "阶段 3 · 好品味翻译成设计规格", tag: "治好 30 分差审美", sub: "把视觉评审里的“感觉不对”拆成留白、字号、色彩令牌与防带偏三把锁" },
-      { id: 4, title: "阶段 4 · 解剖你自己的超级流程", tag: "吃透 dual-layer-workflow", sub: "把你在 研发工作流平台 里建好的双层插件、记忆钩子、八镜头深审和 Eval 彻底拆透明" },
-      { id: 5, title: "阶段 5 · 全自动多 Agent 工厂总设计师", tag: "直奔终极目标", sub: "掌握并行隔离、不可变授权令、红黄绿人机边界，安全跑通赚钱工厂" }
+      {
+        id: 1, title: "阶段 1 · 软件机器透明化", tag: "打破底层黑盒",
+        sub: "看懂点一下按钮背后发生了什么，从此环境变量、缓存、部署不再发蒙",
+        refs: [
+          { t: "VibeVibe 4.5 · 前后端分离概念", u: "https://www.vibevibe.cn/Advanced/04-dev-fundamentals/05-frontend-backend-separation.html" },
+          { t: "VibeVibe 8.1 · 环境变量与密钥安全", u: "https://www.vibevibe.cn/Advanced/08-auth-security/01-env-and-secrets.html" }
+        ]
+      },
+      {
+        id: 2, title: "阶段 2 · 工程骨架与老板拍板力", tag: "告别盲选“你决定”",
+        sub: "吃透整数分、幂等保险丝、后端防翻窗安全与技术选型天平，一眼听出方案隐形坑",
+        refs: [
+          { t: "VibeVibe 4.1 · 技术栈决策框架", u: "https://www.vibevibe.cn/Advanced/04-dev-fundamentals/01-tech-stack-decision.html" },
+          { t: "VibeVibe 7.2 · 当接口上线后出了问题", u: "https://www.vibevibe.cn/Advanced/07-backend-api/02-when-things-go-wrong.html" },
+          { t: "VibeVibe 9.1 · 为什么需要测试安全网", u: "https://www.vibevibe.cn/Advanced/09-testing-automation/01-testing-strategy.html" }
+        ]
+      },
+      {
+        id: 3, title: "阶段 3 · 审美规格与 AI Studio → 反重力新路线", tag: "治好 30 分差审美 + 防联调改崩",
+        sub: "用 AI Studio 亲手定高审美样板房与统一数据插槽，再用反重力稳接真后端、不改烂 UI",
+        refs: [
+          { t: "VibeVibe 5.1 · Google AI Studio 配合本地开发", u: "https://www.vibevibe.cn/Advanced/05-ui-ux/01-ai-design-tools.html" },
+          { t: "VibeVibe 5.6 · 让 AI 记住你的设计规范", u: "https://www.vibevibe.cn/Advanced/05-ui-ux/06-component-skills.html" },
+          { t: "VibeVibe 2.5 · 高效调试心法", u: "https://www.vibevibe.cn/Advanced/02-ai-tuning-guide/05-debugging-tips.html" }
+        ]
+      },
+      {
+        id: 4, title: "阶段 4 · 解剖双层流程与极简工具链实证", tag: "吃透底层 + 砍掉 80% 冗余",
+        sub: "拆透明你的双层插件与八镜头深审，融合 Vercel 删工具与被动上下文一线实测",
+        refs: [
+          { t: "Vercel 实证 · 我们删掉了智能体 80% 的工具", u: "https://www.vibevibe.cn/Articles/03-toolchain-frameworks/we-removed-80-percent-tools.html" },
+          { t: "Vercel 实证 · AGENTS.md vs Skills", u: "https://www.vibevibe.cn/Articles/03-toolchain-frameworks/agents-md-vs-skills.html" }
+        ]
+      },
+      {
+        id: 5, title: "阶段 5 · 全自动多 Agent 工厂总设计师", tag: "直奔终极目标",
+        sub: "掌握并行隔离、不可变授权令、举证责任与红黄绿人机边界，安全跑通赚钱工厂",
+        refs: [
+          { t: "Addy Osmani · 工厂模型如何改变软件工程", u: "https://www.vibevibe.cn/Articles/01-core-concepts/the-factory-model-how-coding-agents-changed-software-engineering.html" },
+          { t: "Addy Osmani · AI 写代码更快，你的工作是证明它能用", u: "https://www.vibevibe.cn/Articles/04-engineering-practices/ai-writes-code-faster-your-job-is-to-prove-it-works.html" },
+          { t: "Addy Osmani · 在 AI 时代避免技能退化", u: "https://www.vibevibe.cn/Articles/04-engineering-practices/avoiding-skill-atrophy-in-the-age-of-ai.html" }
+        ]
+      }
     ];
 
     const MODULES = [
@@ -692,6 +730,16 @@
         sim: "M2-3"
       },
       {
+        id: "M2-4", stage: 2, code: "2-4", title: "前端保安拦不住“翻窗请求”",
+        why: "融合 VibeVibe 7.2 高频翻车案：前端按钮明明禁用了，数据库怎么还是被灌进了空数据和越权改动？",
+        points: [
+          "前端校验只是商场门口保安，只能提醒正常用户；任何人都能用 Postman/curl 直接翻窗打后端接口。",
+          "真正防脏数据和越权的安检必须在后端每个接口里做：参数校验 + 身份鉴权 + 门店租户归属校验。",
+          "以后验收新接口，必须问一句：“如果绕过前端直接调接口、或者改别人的 shopId，后端拦得住吗？”"
+        ],
+        sim: "M2-4"
+      },
+      {
         id: "M3-1", stage: 3, code: "3-1", title: "视觉解剖仪：30 分变 90 分的 4 个开关",
         why: "很多人连否多版 AI 首页，不是因为挑剔，而是 AI 默认输出“紫色渐变 + 信息堆砌”的统计平均值。",
         points: [
@@ -720,6 +768,16 @@
           "必须提供动效开关，让喜欢静心阅读或开启系统减动效的用户也能舒适使用。"
         ],
         sim: "M3-3"
+      },
+      {
+        id: "M3-4", stage: 3, code: "3-4", title: "AI Studio 样板房 → 反重力防炸联调",
+        why: "专门为你定的全新主力工作流：AI Studio 做 90 分 UI+Mock，进反重力接真后端和改小毛病怎么做到绝不改崩？",
+        points: [
+          "在 AI Studio 第一句就锁死：所有假数据读写必须集中放进单独一个数据插槽文件（services/api.ts），绝不散落组件。",
+          "进反重力立刻打 Git 快照并锁 UI 禁区；调试小毛病必须让反重力开浏览器 DevTools 抓真实报错和接口日志，不准蒙眼猜。",
+          "1 个小毛病 = 1 次独立提交，连续 2 轮没修好立刻熔断回退，并用 10 秒冒烟快检脚本防昨天修好的今天又坏。"
+        ],
+        sim: "M3-4"
       },
       {
         id: "M4-1", stage: 4, code: "4-1", title: "上下文办公桌与短指令漂移剧场",
@@ -752,6 +810,16 @@
         sim: "M4-3"
       },
       {
+        id: "M4-4", stage: 4, code: "4-4", title: "Vercel 实证：砍 80% 工具与被动上下文",
+        why: "融合 VibeVibe 最震撼的两篇一线实验：为什么工具越精简、模型反而更强，为什么 Skills 老不触发？",
+        points: [
+          "Vercel 团队删掉 80% 复杂自定义工具、只留文件系统和命令行后，成功率从 80% 冲到 100%、快 3.5 倍、省 37% 额度。",
+          "主动检索 Skills 常出现“模型想不起来去翻抽屉”；根目录极简被动索引（AGENTS.md）每轮必看，反而更稳。",
+          "强模型时代做能力扩展的最高境界不是疯狂叠工具，而是“别挡着模型的路”，只留最轻最硬的护栏！"
+        ],
+        sim: "M4-4"
+      },
+      {
         id: "M5-1", stage: 5, code: "5-1", title: "多 Agent 并行撞车 vs 隔离流水线",
         why: "直奔你的终极梦想！亲眼看 4 个 Agent 同时干活为什么会撞车烧钱，以及用哪 4 件套彻底锁稳它。",
         points: [
@@ -772,12 +840,12 @@
         sim: "M5-2"
       },
       {
-        id: "M5-3", stage: 5, code: "5-3", title: "终极总设计师：跑通你的商业多 Agent 工厂",
-        why: "把示例门店系统、行业情报、双层插件和本地工厂模板 融会贯通，组装成属于你自己的赚钱机器！",
+        id: "M5-3", stage: 5, code: "5-3", title: "终极总设计师：工厂模型与举证责任",
+        why: "融合 Addy Osmani《工厂模型》与你的新路线：AI Studio 定高审美样板房 → 反重力多 Agent 造真系统并举证交付！",
         points: [
-          "好工厂不是一次造出来的：先跑稳 1 条单项目赚钱流水线，再把模板复制到第 2、第 3 个项目。",
-          "总设计师每天只需盯 4 个仪表盘数字：线上漏检事故数、老板打回次数、单任务耗时、审计轮次。",
-          "当你看懂从请求到多 Agent 隔离的每一层，你不再是跟着模型走的乘客，而是真正的工厂总设计师！"
+          "AI 写代码越来越快后，稀缺瓶颈已从“生成”彻底变成“举证与验证”：没有实跑证据的交付一律拒收。",
+          "防技能退化心法：把 AI 当协作者而非大脑拐杖，每遇卡点亲手过一遍逻辑图与老板拍板，能力越用越强。",
+          "总设计师每天只盯 4 个结果数（线上漏检/打回次数/耗时/审计轮次），稳稳放大多个赚钱项目！"
         ],
         sim: "M5-3"
       }
@@ -883,10 +951,50 @@
           { t: "把全自动工厂彻底关了，所有草稿和扫描全改回手工", ok: false, res: "后果：因噎废食，用红黄绿分诊闸门就能兼得“极致效率”和“绝对安全”。" }
         ],
         ask: "建立不可逆红灯硬闸门：凡涉及花钱、删线上数据、改定价、对外真实发布或动 .env 密钥，一律禁止自动执行，登记进待拍板账本继续跑其他无依赖绿灯任务。"
+      },
+      {
+        id: "B11", stage: 3, tag: "阶段 3 · AI Studio → 反重力",
+        scene: "你在 AI Studio 花两小时调出了 90 分超美样板房，导进反重力接真后端。但因为假数据散落在 15 个页面文件里，反重力接完后端后把排版和按钮样式全改乱了！",
+        opts: [
+          { t: "算了，直接放弃 AI Studio，回到反重力从零盲写 UI", ok: false, res: "后果：倒退回 30 分模板审美老路，完全白丢了你的最强审美武器！" },
+          { t: "定死两条交接铁律：AI Studio 阶段必须把假数据全收进单独的 services/api.ts 数据插槽；进反重力先打快照并冻结 UI 样式文件，只改插槽与后端", ok: true, res: "神级架构隔离！90 分 UI 一像素不跑偏，后端接口稳稳替换上线，还能直接接入多 Agent 流水线。" },
+          { t: "让反重力每次接完数据后再把整个页面推倒重新美化一遍", ok: false, res: "后果：每改一次数据重做一次 UI，返工地狱没完没了。" }
+        ],
+        ask: "以后在 AI Studio 出原型时，所有 Mock 假数据和读写动作必须统一封装在 services/api.ts 里，界面组件禁止直写业务数据；进入反重力后先打 Git 基线快照，接后端期间冻结布局样式文件，只允许替换 api.ts 和写后端。"
+      },
+      {
+        id: "B12", stage: 2, tag: "阶段 2 · 防翻窗安全",
+        scene: "你的表单页面明明做好了前端校验（没填商品名时提交按钮是灰色的）。上线第四天查数据库，却发现多了好几条空标题、价格为 -100 的脏数据！",
+        opts: [
+          { t: "把前端按钮禁用逻辑再写严厉一点就行了", ok: false, res: "后果：前端只是商场门口保安，稍微懂点技术的人用 Postman/curl 直接绕过浏览器调接口，前端限制形同虚设！" },
+          { t: "要求后端每个写接口必须独立做三重硬安检：参数合法性校验 + 登录身份鉴权 + 门店/租户归属校验，并补绕过前端的负向接口单测", ok: true, res: "彻底堵死后门！无论对方怎么绕过前端乱发假请求，后端统统 400/403 硬挡在门外。" },
+          { t: "把网页右键检查功能禁掉", ok: false, res: "后果：防君子不防小人，用命令行照样直接调你的 API 地址。" }
+        ],
+        ask: "前端校验只管用户体验，绝不算安全防线。请给所有写入和查询接口在后端补齐严格的参数校验、登录态鉴权和租户归属检查，并写负向测试模拟直接发非法参数/跨店 ID 必须返回 400 或 403。"
+      },
+      {
+        id: "B13", stage: 3, tag: "阶段 3 · 反重力联调防炸",
+        scene: "在反重力里修一个小毛病（点按钮没反应），你口头描述了 3 次现象让 AI 改，结果 AI 猜了 3 轮不仅没修好，还把昨天刚调通的充值页面改报错了！",
+        opts: [
+          { t: "一次性把另外 5 个小毛病也打包丢给它一起修完", ok: false, res: "灾难后果：上下文瞬间糊成一锅粥，修东坏西，彻底陷入“打地鼠”心态爆炸！" },
+          { t: "立刻叫停回退脏改动：1. 一次只修 1 个小毛病并打小提交；2. 逼反重力自己开 Chrome DevTools 抓真实控制台与接口日志；3. 补 1 条 10 秒冒烟快检守住充值等核心链路", ok: true, res: "联调立刻变丝滑！睁开眼睛拿真日志 1 轮修准，冒烟快检自动替你盯着老功能绝不倒退。" },
+          { t: "删掉重来，重新用 AI Studio 生成一整套新代码覆盖", ok: false, res: "后果：整包覆盖直接把已经接好的真后端接口全冲没了！" }
+        ],
+        ask: "先停手回退刚才两轮试错！接下来按联调防炸规矩来：1. 每次只修这 1 个问题，先报备准备改哪 1~2 个文件；2. 自己打开本地页面用浏览器 DevTools 抓真实报错、接口收发字段和后端日志再动刀；3. 修完立刻跑 10 秒核心冒烟测试确认没误伤老功能。"
+      },
+      {
+        id: "B14", stage: 4, tag: "阶段 4 · 工具做减法",
+        scene: "受网上教程启发，你给自己的 Agent 工厂一口气配了 18 个复杂 MCP 工具和 20 个细分 Skill。跑了一周发现速度变慢、额度狂烧、而且模型经常忘记调用对应 Skill。",
+        opts: [
+          { t: "再多装 10 个路由 Skill 专门去管理那 20 个 Skill", ok: false, res: "后果：套娃叠加让上下文彻底腐烂，系统越来越脆、越来越慢！" },
+          { t: "照 Vercel 实证做减法：砍掉 80% 冗余自定义工具优先用文件系统和命令行；把高频必知索引压进根目录极简 AGENTS.md，只保留经对照实测真提分的 3~5 个原子 Skill", ok: true, res: "成功率反升、速度翻倍、额度立省三成以上！强模型时代少即是多，别用繁琐工具挡着模型的路。" },
+          { t: "所有规则和工具全删光，彻底裸聊", ok: false, res: "后果：走到另一个极端，丢掉了必要的核心红线与机器硬门禁。" }
+        ],
+        ask: "请给当前项目的工具与技能做一次瘦身审计：1. 列出哪些 MCP 可直接由本地命令行/文件系统替代并移除；2. 把每次必知的核心红线与文档指针压进 ≤80 行 AGENTS.md；3. 其余低频重叠 Skill 全部归档，只留 3~5 个高频原子 Skill。"
       }
     ];
 
-    // ==================== 15 TARGETED QUIZZES (3 PER STAGE) ====================
+    // ==================== 20 TARGETED QUIZZES ====================
     const QUIZZES = [
       { id: "Q1", stage: 1, q: "用户在小程序点“充值 500 元”，真正负责校验并把余额写进永久账本的是哪一层？", opts: ["前端小程序界面", "Nginx 门口分流员", "后端 API 接口 + 数据库", "手机浏览器缓存"], ans: 2, exp: "前端只管展示和发请求，Nginx 管分流，真正算账写死账本的是后端 API + 数据库。" },
       { id: "Q2", stage: 1, q: "改了服务器的前端环境变量后重启容器，页面里读到的还是旧值，最可能的原因是？", opts: ["服务器没通电", "前端环境变量在构建打包时就写死进了产物，需要重新 build 再发版", "重启次数不够多", "域名还没备案"], ans: 1, exp: "记住“构建期 vs 运行期”：前端打包变量在 build 那一刻定死，改完必须重新构建！" },
@@ -895,21 +1003,28 @@
       { id: "Q4", stage: 2, q: "为什么示例门店系统全链路金额必须用整数“分”而不是小数“元”计算？", opts: ["为了显得更专业", "电脑二进制算小数会精度漂移（0.1+0.2≠0.3），用整数分彻底杜绝账目差 1 分钱", "数据库存不了小数", "微信不认小数"], ans: 1, exp: "财务系统铁律：全链路整数分计算，只在界面最后展示给社区店主看时除以 100 转成元。" },
       { id: "Q5", stage: 2, q: "防止顾客弱网连点 2 下支付被扣两次钱，最核心的硬保险丝是？", opts: ["让前端按钮变灰 1 秒就够了", "后端幂等键（每笔请求唯一身份证号）+ 数据库唯一约束", "把网速调快", "在弹窗里提醒用户只点一次"], ans: 1, exp: "前端变灰防不住网络自动重试，后端幂等键 + 数据库唯一约束才是真正的防重扣保险丝。" },
       { id: "Q6", stage: 2, q: "单人开发前 200 家店的 SaaS，AI 建议上微服务 + Kafka + Redis 集群，你应该？", opts: ["立刻照做，越大厂越稳", "反问它在 200 家店规模下的具体瓶颈，没有实测瓶颈就砍掉，坚持单体 + PostgreSQL", "全改成记事本存储", "再加 3 个消息队列"], ans: 1, exp: "中间件越多，运维和 AI 排错成本指数暴涨；技术选型必须匹配当前真实规模。" },
+      { id: "Q16", stage: 2, q: "为什么前端表单已经做好了非空校验和按钮禁用，后端接口依然必须重复做参数校验与权限检查？", opts: ["为了多写点代码显得安全", "前端校验像商场门口保安，任何人都能用 Postman/curl 绕过前端直打后端接口，真安检必须在后端做", "因为前端代码运行太慢", "只有金融大银行才需要后端校验"], ans: 1, exp: "融合 VibeVibe 7.2 核心铁律：前端校验管体验，后端校验与鉴权才是真安全底线！" },
 
       { id: "Q7", stage: 3, q: "把 AI 做的“30 分模板页”快速拉升到“90 分高级感”，最立竿见影的 4 个可控开关是？", opts: ["多加彩虹渐变和闪动图标", "留白呼吸感、字号阶梯、克制色盘令牌、每屏聚焦单一主按钮", "把所有字都加粗放大", "把提示词写满“世界级大师”"], ans: 1, exp: "把模糊的“高级感”翻译成这 4 个具体可核验的设计约束，AI 立刻脱胎换骨。" },
       { id: "Q8", stage: 3, q: "怎么彻底防止 AI 再次把你“照门户重做三端版式”的意图，误做成“只给旧界面换个蓝色皮肤”？", opts: ["拍板前锁死三把锁：铺到哪几端、改颜色还是重做版式、以哪张真图为锚点，并先出 1 页真截图确认", "只说一句“全盘换蓝”让它猜", "直接让 AI 自己全改完别问我", "换个英文提示词"], ans: 0, exp: "这是视觉协作中最常见的高频教训：视觉拍板必须把范围、深度和真图锚点问死！" },
       { id: "Q9", stage: 3, q: "为什么网页动画要优先只动 `transform`（位移缩放）和 `opacity`（透明度），并控制在 200ms 左右？", opts: ["因为浏览器只支持这两个属性", "它们走显卡合成层最丝滑不卡顿，且 200ms 兼顾物理手感与不拖慢操作节奏", "越慢越高级，最好 3 秒", "手机端不能运行动画"], ans: 1, exp: "好动效讲究克制与性能：走合成层 + 短促弹簧反馈 + 随时可暂停。" },
+      { id: "Q17", stage: 3, q: "采用「AI Studio 做 UI+Mock → 反重力接真后端」路线时，保住 90 分 UI 不被改崩最关键的一步是？", opts: ["让 AI Studio 把假数据分散写进每个组件", "在 AI Studio 就强制把所有假数据读写收进统一插槽文件（如 services/api.ts），进反重力后打快照并冻结 UI 样式文件", "接完后端再回 AI Studio 整包覆盖一次", "禁止反重力查看任何后端日志"], ans: 1, exp: "统一数据插槽 + UI 冻结锁 + 单向交接，让漂亮界面和真后端逻辑彻底解耦互不破坏！" },
+      { id: "Q18", stage: 3, q: "在反重力里改小毛病时，怎么彻底避免“AI 蒙眼连猜 5 轮”和“修好 A 弄坏 B”的打地鼠噩梦？", opts: ["把 6 个小毛病打包一次发给 AI 修", "一单只修 1 件事 + 逼反重力开浏览器 DevTools 抓真实报错和接口日志 + 跑 10 秒冒烟快检守住老功能", "每次只发一句“点完没反应再修修”", "改完小毛病绝不提交 Git"], ans: 1, exp: "睁眼拿真证据消灭盲猜，小步提交 + 10 秒冒烟快检彻底消灭打地鼠！" },
 
       { id: "Q10", stage: 4, q: "为什么成熟的双层开发流程要把系统硬拆成 `/req`（需求层）和 `/build`（施工层）两层？", opts: ["为了多装一个插件显得复杂", "防止需求还没对齐时 AI 手痒乱写代码，两层只靠明文文档（PRD/state.md）交接，边界零污染", "因为模型不能同时做两件事", "为了多消耗额度"], ans: 1, exp: "需求澄清与代码施工目标完全相反，物理拆层 + 文档交接是防方向跑偏的顶级设计。" },
       { id: "Q11", stage: 4, q: "「八镜头只读深审 + 前后 SHA-256 文件快照」到底解决什么问题？", opts: ["给代码加密", "分 8 个专业视角并行找漏洞，并用文件指纹机械确保审计员没偷改代码、每条发现有原文行号铁证", "自动帮我修完所有 bug", "提升电脑网速"], ans: 1, exp: "只读分镜头防漏看，前后快照防越权偷改，原文引文防模型编造假问题！" },
       { id: "Q12", stage: 4, q: "为什么「有无技能对照评测（Eval，如 62/62 vs 23/62）」比「让 AI 自评 9.3 分」靠谱得多？", opts: ["因为数字更大", "自评容易商业互吹；对照评测用客观考卷和植入真漏洞，机械证明这套扩展到底有没有真实增量", "因为不用跑模型", "因为自评不能打小数"], ans: 1, exp: "没有客观 Eval 尺子，你就分不清一套复杂的 Skill 或工厂是真的提效还是在自嗨！" },
+      { id: "Q19", stage: 4, q: "Vercel 团队在真实生产 Agent 实验中，把 80% 复杂自定义工具删掉、只留文件系统和命令行后，发生了什么？", opts: ["模型彻底瘫痪不能干活", "成功率反而从 80% 升到 100%，速度变快 3.5 倍，token 省了 37%", "速度变慢了 10 倍", "必须再补装 30 个 MCP 才行"], ans: 1, exp: "强模型时代核心心法“别挡着模型的路”：精简工具 + 根目录极简被动上下文往往吊打沉重工具堆砌！" },
 
       { id: "Q13", stage: 5, q: "全自动多 Agent 工厂里，为什么每个并行干活的 Worker 必须配独立 `Git Worktree` 和 `Mandate（不可变授权令）`？", opts: ["为了多占点硬盘", "Worktree 物理隔离防止多个 Agent 互相覆盖和污染 main，Mandate 锁死重试上限与权限边界防失控烧钱", "为了界面更好看", "不用隔离也能随便并行"], ans: 1, exp: "物理隔离 + 不可变授权令，是从“单对话框聊天”跃迁到“全自动多 Agent 工厂”的两大安全底座。" },
       { id: "Q14", stage: 5, q: "全自动多 Agent 流水线里，为什么要在“贵模型独立评审”之前，先放一层“纯 Python 机器硬门禁”？", opts: ["因为 Python 比 AI 聪明", "机器硬门禁 0 幻觉、0 成本，能立刻短路打回黑话/类型报错/.env泄露，不浪费贵模型评审额度", "只是为了多一步流程", "机器门禁能替代所有产品审美"], ans: 1, exp: "先机器短路粗筛，再独立盲审精评，最后老板早间 15 分钟终审——这才是高性价比流水线！" },
-      { id: "Q15", stage: 5, q: "真正稳健的“全自动多 Agent 商业工厂”，老板每天最该盯住的是什么？", opts: ["逐行通读每个 Worker 写的几千行代码", "盯住 4 个结果仪表盘（漏检事故/打回轮次/耗时/审计轮次），只亲自拍板 15% 不可逆红灯事项", "把花钱和删库权限也全交给 AI 无人值守", "每天给工厂发明 5 个新架构名词"], ans: 1, exp: "总设计师不干搬砖活，也不当盲目甩手掌柜：85% 绿灯全自动，15% 红灯稳稳攥在自己手里！" }
+      { id: "Q15", stage: 5, q: "真正稳健的“全自动多 Agent 商业工厂”，老板每天最该盯住的是什么？", opts: ["逐行通读每个 Worker 写的几千行代码", "盯住 4 个结果仪表盘（漏检事故/打回轮次/耗时/审计轮次），只亲自拍板 15% 不可逆红灯事项", "把花钱和删库权限也全交给 AI 无人值守", "每天给工厂发明 5 个新架构名词"], ans: 1, exp: "总设计师不干搬砖活，也不当盲目甩手掌柜：85% 绿灯全自动，15% 红灯稳稳攥在自己手里！" },
+      { id: "Q20", stage: 5, q: "正如 Addy Osmani《AI 写代码更快，你的工作是证明它能用》指出的，AI 时代软件交付真正的瓶颈已经转移到哪？", opts: ["打字和生成代码的速度", "举证与验证机制——由谁、用什么实跑证据、在什么时候证明这次改动真的能用且没破坏老功能", "买更贵的电脑键盘", "把所有测试全部删掉加速上线"], ans: 1, exp: "生成代码几乎零成本后，能用客观证据证明“真能跑、不翻车”才是你最大的核心壁垒！" }
     ];
 
     const QUICK_PROMPTS = [
+      { id: "p7", tag: "新工作流 · AI Studio 开工", title: "AI Studio 样板房第一句（锁死统一数据插槽）", text: "请用清晰组件拆分帮我做出高审美可交互样板房，并严格遵守 3 条规矩：\n1. 所有 Mock 假数据和读写动作必须全部集中封装在单独一个 src/services/api.ts 文件里，界面组件只管调用它，严禁把业务数据写死散落在十几个组件里；\n2. 为每个数据区预留加载中、空数据和报错三种界面态；\n3. 禁止引入国内打不开的外部字体或图床 CDN，方便我稍后直接导入反重力无缝接真后端。" },
+      { id: "p8", tag: "新工作流 · 反重力联调防炸", title: "反重力接管样板房与改小毛病防炸铁律", text: "这是我在 AI Studio 定稿的样板房，现在进入反重力接真后端/修小毛病阶段，请严格遵守：\n1. 先打一个 Git 原始快照并冻结 UI 布局样式文件，未经允许只准改 services/api.ts 和后端代码；\n2. 每次只处理 1 个明确问题，改前先报备打算动哪 1~2 个文件；\n3. 遇到页面/接口异常严禁蒙眼猜，自己打开本地页面用浏览器 DevTools 抓控制台报错、接口收发字段和后端日志再动刀；\n4. 修完立刻跑核心冒烟快检并提交，同一问题 2 轮没修好立刻停手熔断！" },
       { id: "p1", tag: "阶段 1 · 排查黑盒", title: "发版老页面 / 环境变量破案口令", text: "先别重写代码！帮我按顺序核查这三层：1. 环境变量是构建期还是运行期生效？2. 线上容器镜像和构建时间是不是最新？3. Nginx 指向目录和浏览器无痕窗口的真实返回内容。用大白话告诉我卡在哪一层。" },
       { id: "p2", tag: "阶段 2 · 拒绝过度设计", title: "技术选型老板反问口令", text: "按我目前 50~500 家门店的实际规模，先给出最简单、最少中间件、单人最好维护的方案。如果你建议加 Redis/队列/微服务，请用真实指标说明不加它会在哪一步崩溃；举不出就砍掉。" },
       { id: "p3", tag: "阶段 3 · UI 防带偏", title: "视觉改造三把锁口令", text: "开工前先锁死三把锁并复述给我确认：1. 影响范围铺到哪几端？2. 深度是只换颜色还是照参考图重做版式结构？3. 以哪张参考图/令牌为基准？确认后先只做 1 个核心页面渲染真截图给我看，满意再铺全端。" },
@@ -1023,10 +1138,10 @@
 
     function computeRank() {
       const n = state.doneMods.length;
-      if (n >= 15) return "Lv.5 全自动工厂总设计师";
-      if (n >= 11) return "Lv.4 多 Agent 编排师";
-      if (n >= 7) return "Lv.3 架构与审美把关人";
-      if (n >= 3) return "Lv.2 底层透明化探索者";
+      if (n >= MODULES.length) return "Lv.5 全自动工厂总设计师";
+      if (n >= 13) return "Lv.4 多 Agent 编排师";
+      if (n >= 8) return "Lv.3 架构与审美把关人";
+      if (n >= 4) return "Lv.2 底层透明化探索者";
       return "Lv.1 起航 · 打破黑盒";
     }
 
@@ -1073,13 +1188,13 @@
       const mDone = state.doneMods.length;
       const bDone = Object.values(state.bossSolved).filter(x => x.ok).length;
       const qDone = Object.values(state.quizAnswers).filter(x => x.ok).length;
-      const pct = Math.round(((mDone / 15) * 0.5 + (bDone / 10) * 0.25 + (qDone / 15) * 0.25) * 100);
+      const pct = Math.round(((mDone / MODULES.length) * 0.5 + (bDone / BOSS_CASES.length) * 0.25 + (qDone / QUIZZES.length) * 0.25) * 100);
       const streak = getStreak();
 
       document.getElementById("badge-home").textContent = `${pct}%`;
-      document.getElementById("badge-map").textContent = `${mDone}/15`;
-      document.getElementById("badge-boss").textContent = `${bDone}/10`;
-      document.getElementById("badge-quiz").textContent = `${qDone}/15`;
+      document.getElementById("badge-map").textContent = `${mDone}/${MODULES.length}`;
+      document.getElementById("badge-boss").textContent = `${bDone}/${BOSS_CASES.length}`;
+      document.getElementById("badge-quiz").textContent = `${qDone}/${QUIZZES.length}`;
       document.getElementById("badge-streak").textContent = `${streak}天`;
       document.getElementById("mob-rank").textContent = `${computeRank()} · 🔥${streak}天`;
       document.getElementById("btn-checkin-desk").textContent = state.checkins[todayStr(0)] ? "✅ 今日已打卡" : "🔥 今日打卡 +1";
@@ -1130,7 +1245,7 @@
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:8px">
                 <button type="button" class="btn btn-primary btn-sm" data-go-mod="${nextMod.id}">玩转下一课 ${nextMod.code}</button>
-                <button type="button" class="btn btn-sm" data-nav="boss">👔 玩老板拍板模拟 (${bDone}/10)</button>
+                <button type="button" class="btn btn-sm" data-nav="boss">👔 玩老板拍板模拟 (${bDone}/${BOSS_CASES.length})</button>
                 <button type="button" class="btn btn-sm" data-go-quiz="daily">⚡ 今日 3 题闪电刷</button>
               </div>
             </div>
@@ -1141,22 +1256,22 @@
         <div class="grid-3 reveal d2" style="margin-bottom:15px">
           <div class="card" style="margin:0;padding:14px">
             <div style="font-size:12px;color:var(--muted);font-weight:700">五阶段动画课</div>
-            <div style="font-size:23px;font-weight:900;color:var(--brand)">${state.doneMods.length}<small style="font-size:13px;color:var(--muted)"> / 15 课</small></div>
+            <div style="font-size:23px;font-weight:900;color:var(--brand)">${state.doneMods.length}<small style="font-size:13px;color:var(--muted)"> / ${MODULES.length} 课</small></div>
           </div>
           <div class="card" style="margin:0;padding:14px">
             <div style="font-size:12px;color:var(--muted);font-weight:700">老板拍板胜率</div>
-            <div style="font-size:23px;font-weight:900;color:var(--ok)">${bDone}<small style="font-size:13px;color:var(--muted)"> / 10 案</small></div>
+            <div style="font-size:23px;font-weight:900;color:var(--ok)">${bDone}<small style="font-size:13px;color:var(--muted)"> / ${BOSS_CASES.length} 案</small></div>
           </div>
           <div class="card" style="margin:0;padding:14px">
             <div style="font-size:12px;color:var(--muted);font-weight:700">巩固题库 & 连卡</div>
-            <div style="font-size:23px;font-weight:900">${qDone}/15 <small style="font-size:13px;color:var(--brand)">🔥${getStreak()}天</small></div>
+            <div style="font-size:23px;font-weight:900">${qDone}/${QUIZZES.length} <small style="font-size:13px;color:var(--brand)">🔥${getStreak()}天</small></div>
           </div>
         </div>
 
         <div class="card reveal d3">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
             <h2 style="margin:0;font-size:16.5px">🗺️ 你的五阶段升级打怪路线</h2>
-            <button type="button" class="btn btn-sm" data-nav="map">展开全部 15 个动画课 →</button>
+            <button type="button" class="btn btn-sm" data-nav="map">展开全部 ${MODULES.length} 个动画课 →</button>
           </div>
           ${STAGES.map(st => {
             const mods = MODULES.filter(m => m.stage === st.id);
@@ -1165,7 +1280,7 @@
               <div class="card-soft" style="margin-bottom:9px">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
                   <strong style="font-size:14.5px">${st.title}</strong>
-                  <span class="pill ${cnt === 3 ? "ok" : "brand"}">${cnt}/3 通关</span>
+                  <span class="pill ${cnt === mods.length ? "ok" : "brand"}">${cnt}/${mods.length} 通关</span>
                 </div>
                 <div style="font-size:13px;color:var(--muted);margin:4px 0 8px">${st.sub}</div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -1181,8 +1296,8 @@
       return `
         <div class="view-head reveal">
           <div>
-            <h1 class="view-title" tabindex="-1">五阶段升级地图（15 个专属互动动画课）</h1>
-            <p class="view-sub">每课都有真实项目解剖 + 亲手可拨动的动画沙盘，告别枯燥看长文</p>
+            <h1 class="view-title" tabindex="-1">五阶段升级地图（${MODULES.length} 个专属互动动画课）</h1>
+            <p class="view-sub">融合 VibeVibe 精华辞典 + AI Studio→反重力新路线，告别枯燥看长文</p>
           </div>
         </div>
         ${STAGES.map((st, si) => {
@@ -1196,7 +1311,7 @@
                   <h2 style="margin:6px 0 2px;font-size:17.5px">${st.title}</h2>
                   <div style="font-size:13px;color:var(--muted)">${st.sub}</div>
                 </div>
-                <span class="pill ${cnt === 3 ? "ok" : ""}">${cnt} / 3 完成</span>
+                <span class="pill ${cnt === mods.length ? "ok" : ""}">${cnt} / ${mods.length} 完成</span>
               </div>
               <div class="stage-modules">
                 ${mods.map(m => {
@@ -1212,6 +1327,12 @@
                     </button>`;
                 }).join("")}
               </div>
+              ${st.refs ? `
+                <div style="margin-top:11px;padding-top:9px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                  <span style="font-size:12px;font-weight:700;color:var(--muted)">📚 查辞典直达：</span>
+                  ${st.refs.map(r => `<a href="${r.u}" target="_blank" rel="noopener noreferrer" class="pill info" style="text-decoration:none">${r.t} ↗</a>`).join("")}
+                </div>
+              ` : ""}
             </section>`;
         }).join("")}
       `;
@@ -1506,6 +1627,54 @@
           <div id="m53-msg" class="callout ok" style="margin-bottom:0">当你把 1~5 阶段全打通，这套多 Agent 工厂的每一个齿轮你都亲眼看过、亲手验过——现在你真的敢放心放大它去赚钱了！</div>
         </div>`;
 
+      if (sim === "M2-4") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🚪 商场保安实验：亲手测试“绕过前端翻窗打后端”</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" id="m24-front">🚪 正常走前端表单</button>
+              <button type="button" class="btn btn-bad btn-sm" id="m24-hack">🪟 用 Postman 翻窗发空值/负价</button>
+              <button type="button" class="btn btn-ok btn-sm" id="m24-shield">🛡️ 开启后端三重硬安检</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card-soft" id="m24-gate" style="margin:0">
+              <b>前端页面（商场门口保安）</b>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px">表单校验：价格不能为负、标题不能为空</div>
+            </div>
+            <div class="card-soft" id="m24-api" style="margin:0">
+              <b>后端 API + 数据库（柜台真保险柜）</b>
+              <div id="m24-shield-lbl" style="font-size:13px;color:var(--bad);font-weight:700;margin-top:4px">当前状态：❌ 裸奔（未开启后端校验与租户锁）</div>
+            </div>
+          </div>
+          <div id="m24-log" class="callout warn" style="margin-bottom:0">先点「🪟 用 Postman 翻窗发空值/负价」，看前端保安拦不拦得住；再点绿色「🛡️ 开启后端三重硬安检」重测！</div>
+        </div>`;
+
+      if (sim === "M3-4") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🔌 双引擎流水线：AI Studio 样板房 → 反重力防炸联调</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="chip-btn on bad-c" data-m34="messy">❌ 假数据散落 + 蒙眼硬改</button>
+              <button type="button" class="chip-btn" data-m34="clean">✅ 统一数据插槽 + 5 条防炸规矩</button>
+            </div>
+          </div>
+          <div class="flow-nodes" id="m34-nodes"></div>
+          <div id="m34-msg" class="callout brand" style="margin-bottom:0"></div>
+        </div>`;
+
+      if (sim === "M4-4") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>✂️ Vercel 生产实测对比：为什么“删掉 80% 工具”反而冲到 100%？</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="chip-btn on bad-c" data-m44="bloat">❌ 堆 18 个工具 + 靠主动翻 Skill</button>
+              <button type="button" class="chip-btn" data-m44="lean">✅ 删 80% 工具 + 根目录极简 AGENTS.md</button>
+            </div>
+          </div>
+          <div id="m44-body"></div>
+        </div>`;
+
       return "";
     }
 
@@ -1536,6 +1705,15 @@
             ${m.points.map((pt, pi) => `<div class="card-soft" style="margin:0;font-size:14.5px"><strong style="color:var(--brand)">${pi + 1}.</strong> ${pt}</div>`).join("")}
           </div>
 
+          ${st.refs ? `
+            <div class="card-soft" style="margin-top:14px">
+              <div style="font-size:13px;font-weight:800;margin-bottom:6px">📚 想翻详细百科？本阶段精选 VibeVibe 原文直达：</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                ${st.refs.map(r => `<a href="${r.u}" target="_blank" rel="noopener noreferrer" class="pill info" style="text-decoration:none">${r.t} ↗</a>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn ${done ? "btn-ok" : "btn-primary"}" id="btn-mod-done" data-mid="${m.id}">
@@ -1561,7 +1739,7 @@
       return `
         <div class="view-head reveal">
           <div>
-            <h1 class="view-title" tabindex="-1">👔 老板拍板模拟器（10 份真实案卷）</h1>
+            <h1 class="view-title" tabindex="-1">👔 老板拍板模拟器（${BOSS_CASES.length} 份真实案卷）</h1>
             <p class="view-sub">专门练你面对 AI 提案时一眼听出隐形坑、做出总设计师级拍板，并送你一句可直接复制的反问话术</p>
           </div>
         </div>
@@ -1576,7 +1754,7 @@
 
         <div class="card reveal d2">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-            <span class="pill brand">${c.tag} · 案卷 ${bossIdx + 1}/10</span>
+            <span class="pill brand">${c.tag} · 案卷 ${bossIdx + 1}/${BOSS_CASES.length}</span>
             <span class="pill ${ans?.ok ? "ok" : ""}">${ans?.ok ? "✓ 拍板通关" : "等你拍板"}</span>
           </div>
           <div class="callout warn" style="font-size:15px;font-weight:700">${c.scene}</div>
@@ -1648,7 +1826,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px" class="reveal d1">
           <button type="button" class="chip-btn ${quizMode === "daily" ? "on" : ""}" data-qmode="daily">⚡ 今日 3 题</button>
           <button type="button" class="chip-btn ${quizMode === "mistakes" ? "on bad-c" : ""}" data-qmode="mistakes">🩹 错题本 (${state.mistakes.length})</button>
-          <button type="button" class="chip-btn ${quizMode === "all" ? "on" : ""}" data-qmode="all">全部 15 题</button>
+          <button type="button" class="chip-btn ${quizMode === "all" ? "on" : ""}" data-qmode="all">全部 ${QUIZZES.length} 题</button>
           ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip-btn ${quizMode === "S" + n ? "on" : ""}" data-qmode="S${n}">阶段${n}</button>`).join("")}
         </div>
 
@@ -1718,7 +1896,7 @@
         </div>
 
         <div class="card reveal d2">
-          <h2 style="margin:0 0 11px;font-size:16px">🧰 6 条总设计师高频急救口令（干活一键复制）</h2>
+          <h2 style="margin:0 0 11px;font-size:16px">🧰 ${QUICK_PROMPTS.length} 条总设计师高频急救口令（含 AI Studio → 反重力新工作流）</h2>
           ${QUICK_PROMPTS.map(p => `
             <div class="card-soft" style="margin-bottom:9px">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -2102,6 +2280,81 @@
           step(); addInterval(step, isMotionEnabled() ? 750 : 250); recordActivity(true);
         };
       }
+
+      // M2-4 Frontend Guard vs Backend Shield
+      if (document.getElementById("m24-front")) {
+        let shielded = false;
+        const log = document.getElementById("m24-log");
+        const lbl = document.getElementById("m24-shield-lbl");
+        document.getElementById("m24-front").onclick = () => {
+          log.className = "callout ok";
+          log.textContent = "🚪 正常用户走前门：没填标题时提交按钮是灰的，商场门口保安友好拦下了普通误操作。";
+        };
+        document.getElementById("m24-shield").onclick = () => {
+          shielded = !shielded;
+          lbl.style.color = shielded ? "var(--ok)" : "var(--bad)";
+          lbl.textContent = shielded ? "当前状态：✅ 已开启后端参数校验 + 鉴权 + 租户隔离锁" : "当前状态：❌ 裸奔（未开启后端校验与租户锁）";
+          document.getElementById("m24-shield").textContent = shielded ? "🔓 模拟关掉后端安检" : "🛡️ 开启后端三重硬安检";
+          recordActivity(true);
+        };
+        document.getElementById("m24-hack").onclick = () => {
+          if (!shielded) {
+            log.className = "callout bad";
+            log.textContent = "🚨 翻窗攻破！黑客或测试工具直接绕过前端按钮调后端 API，成功往数据库写入「标题为空、价格 -100、别人的门店ID」脏数据！现在点绿色按钮开启后端安检再试！";
+          } else {
+            log.className = "callout ok";
+            log.textContent = "🛡️ 后端硬安检当场击毙（HTTP 400 / 403）！哪怕绕过前端直接调接口，非法参数和跨店越权一分钱都进不了数据库！";
+            burstConfetti();
+          }
+          recordActivity(true);
+        };
+      }
+
+      // M3-4 AI Studio -> Antigravity Anti-Chaos Pipeline
+      const m34n = document.getElementById("m34-nodes");
+      if (m34n) {
+        const msg = document.getElementById("m34-msg");
+        const paint34 = mode => {
+          document.querySelectorAll("[data-m34]").forEach(b => b.className = `chip-btn ${b.dataset.m34 === mode ? (mode === "messy" ? "on bad-c" : "on ok-c") : ""}`);
+          if (mode === "messy") {
+            m34n.innerHTML = `
+              <div class="flow-node broken"><b>1. 假数据写死在15个页面</b><div style="font-size:12px;color:var(--muted)">UI 和假数据死缠在一起</div></div>
+              <div class="flow-node broken"><b>2. 反重力拆开页面硬接</b><div style="font-size:12px;color:var(--muted)">顺手改乱了布局与按钮</div></div>
+              <div class="flow-node broken"><b>3. 蒙眼猜小毛病 5 轮</b><div style="font-size:12px;color:var(--muted)">修好弹窗却把充值改崩</div></div>`;
+            msg.className = "callout bad";
+            msg.textContent = "🚨 翻车现场：90 分样板房进反重力后被改得面目全非，且每次改小毛病都像“打地鼠”，越改越崩！点右边的绿色模式看解法！";
+          } else {
+            m34n.innerHTML = `
+              <div class="flow-node passed"><b>1. 统一数据插槽 api.ts</b><div style="font-size:12px;color:var(--muted)">AI Studio 只把 Mock 放这1个文件</div></div>
+              <div class="flow-node passed"><b>2. 快照 + UI 样式冻结锁</b><div style="font-size:12px;color:var(--muted)">反重力只换 api.ts，UI 1像素不动</div></div>
+              <div class="flow-node passed"><b>3. DevTools睁眼 + 10秒冒烟</b><div style="font-size:12px;color:var(--muted)">抓真日志1轮修准，机器防回归</div></div>`;
+            msg.className = "callout ok";
+            msg.textContent = "🏆 双引擎丝滑落地：AI Studio 锁死高审美和统一插槽，反重力睁眼抓证据、单点提交、两轮熔断 + 10 秒冒烟快检守住老功能！";
+            burstConfetti(); recordActivity(true);
+          }
+        };
+        document.querySelectorAll("[data-m34]").forEach(b => b.onclick = () => paint34(b.dataset.m34));
+        paint34("messy");
+      }
+
+      // M4-4 Vercel 80% Tools Removed + Passive Context
+      const m44b = document.getElementById("m44-body");
+      if (m44b) {
+        const paint44 = mode => {
+          document.querySelectorAll("[data-m44]").forEach(b => b.className = `chip-btn ${b.dataset.m44 === mode ? (mode === "bloat" ? "on bad-c" : "on ok-c") : ""}`);
+          m44b.innerHTML = mode === "bloat"
+            ? `<div class="card-soft" style="margin:0"><b style="color:var(--bad)">❌ 过度堆工具 + 赌 AI 主动翻 Skill</b>
+               <div style="font-size:13.5px;margin:6px 0">Vercel 团队曾花几个月造复杂定制工具，结果脆弱、慢、多烧 37% 额度；而且实测发现 AI 经常想不起来主动调用 Skill！</div>
+               <div style="font-size:12px">任务成功率：80%</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(.80);background:var(--warn)"></div></div>
+               <div style="font-size:12px">Token 消耗（越低越省）：100% 基准</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(1);background:var(--bad)"></div></div></div>`
+            : `<div class="card-soft" style="margin:0"><b style="color:var(--ok)">✅ 删掉 80% 冗余工具 + 根目录极简被动索引</b>
+               <div style="font-size:13.5px;margin:6px 0">只留文件系统与命令行让强模型自己发挥，再把必知底线和文档索引压进 ≤80 行 AGENTS.md（每轮必见、无需模型猜何时触发）：<b>成功率 100%、快 3.5 倍、省 37% 额度！</b></div>
+               <div style="font-size:12px">任务成功率：100%（+20%）</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(1);background:var(--ok)"></div></div>
+               <div style="font-size:12px">Token 消耗：仅 63%（立省 37%！）</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(.63);background:var(--ok)"></div></div></div>`;
+        };
+        document.querySelectorAll("[data-m44]").forEach(b => b.onclick = () => { paint44(b.dataset.m44); if (b.dataset.m44 === "lean") burstConfetti(); recordActivity(true); });
+        paint44("bloat");
+      }
     }
 
     // ==================== MAIN RENDER & BINDINGS ====================
@@ -2199,8 +2452,8 @@
       const txt = [
         "【多 Agent 工厂总设计师 · 进度战报】",
         `日期：${todayStr(0)} | 段位：${computeRank()} | 连卡：${getStreak()} 天`,
-        `五阶段动画课：${state.doneMods.length}/15（已通：${state.doneMods.join(", ") || "暂无"}）`,
-        `老板拍板模拟：${bOk}/10 | 题库掌握：${qOk}/15 | 错题本：${state.mistakes.join(", ") || "已清空"}`,
+        `五阶段动画课：${state.doneMods.length}/${MODULES.length}（已通：${state.doneMods.join(", ") || "暂无"}）`,
+        `老板拍板模拟：${bOk}/${BOSS_CASES.length} | 题库掌握：${qOk}/${QUIZZES.length} | 错题本：${state.mistakes.join(", ") || "已清空"}`,
         `最新复盘：${state.notes[0]?.text || "暂无"}`,
         "请按我的薄弱阶段和错题，继续用弹窗选项考我或给我加新案卷！"
       ].join("\n");
