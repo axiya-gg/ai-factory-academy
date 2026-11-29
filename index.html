@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>多 Agent 工厂总设计师 · 长期可视化互动学院</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const s = localStorage.getItem("factory-academy-scheme");
+      if (s === "light" || s === "dark") document.querySelector('meta[name="color-scheme"]').content = s;
+      const m = localStorage.getItem("factory-academy-motion");
+      if (m === "on" || m === "off") document.documentElement.dataset.motion = m;
+    } catch (_) {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-l: #FAF7F2;        --bg-d: #101318;
+      --surface-l: #FFFFFF;   --surface-d: #181D26;
+      --surface2-l: #F2EEE6;  --surface2-d: #222936;
+      --ink-l: #171B22;       --ink-d: #F2EFE9;
+      --muted-l: #5E6775;     --muted-d: #9BA5B7;
+      --line-l: rgba(23,27,34,.10); --line-d: rgba(242,239,233,.12);
+      --brand-l: #C95628;     --brand-d: #F28252;
+      --brand-soft-l: rgba(201,86,40,.11); --brand-soft-d: rgba(242,130,82,.16);
+      --brand-ink-l: #FFFFFF; --brand-ink-d: #19120E;
+      --ok-l: #15803D;        --ok-d: #34D399;
+      --ok-soft-l: rgba(21,128,61,.11); --ok-soft-d: rgba(52,211,153,.16);
+      --warn-l: #B45309;      --warn-d: #FBBF24;
+      --warn-soft-l: rgba(180,83,9,.12); --warn-soft-d: rgba(251,191,36,.16);
+      --bad-l: #C81E1E;       --bad-d: #F87171;
+      --bad-soft-l: rgba(200,30,30,.10); --bad-soft-d: rgba(248,113,113,.16);
+      --info-l: #1D4ED8;      --info-d: #60A5FA;
+      --info-soft-l: rgba(29,78,216,.10); --info-soft-d: rgba(96,165,250,.15);
+      --shadow-l: 0 8px 26px rgba(23,27,34,.06);
+      --shadow-d: 0 12px 32px rgba(0,0,0,.38);
+
+      --bg: var(--bg-l); --surface: var(--surface-l); --surface2: var(--surface2-l);
+      --ink: var(--ink-l); --muted: var(--muted-l); --line: var(--line-l);
+      --brand: var(--brand-l); --brand-soft: var(--brand-soft-l); --brand-ink: var(--brand-ink-l);
+      --ok: var(--ok-l); --ok-soft: var(--ok-soft-l);
+      --warn: var(--warn-l); --warn-soft: var(--warn-soft-l);
+      --bad: var(--bad-l); --bad-soft: var(--bad-soft-l);
+      --info: var(--info-l); --info-soft: var(--info-soft-l);
+      --shadow: var(--shadow-l);
+
+      --radius: 16px;
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+      --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+      --motion-scale: 1;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-d); --surface: var(--surface-d); --surface2: var(--surface2-d);
+        --ink: var(--ink-d); --muted: var(--muted-d); --line: var(--line-d);
+        --brand: var(--brand-d); --brand-soft: var(--brand-soft-d); --brand-ink: var(--brand-ink-d);
+        --ok: var(--ok-d); --ok-soft: var(--ok-soft-d);
+        --warn: var(--warn-d); --warn-soft: var(--warn-soft-d);
+        --bad: var(--bad-d); --bad-soft: var(--bad-soft-d);
+        --info: var(--info-d); --info-soft: var(--info-soft-d);
+        --shadow: var(--shadow-d);
+      }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-d); --surface: var(--surface-d); --surface2: var(--surface2-d);
+      --ink: var(--ink-d); --muted: var(--muted-d); --line: var(--line-d);
+      --brand: var(--brand-d); --brand-soft: var(--brand-soft-d); --brand-ink: var(--brand-ink-d);
+      --ok: var(--ok-d); --ok-soft: var(--ok-soft-d);
+      --warn: var(--warn-d); --warn-soft: var(--warn-soft-d);
+      --bad: var(--bad-d); --bad-soft: var(--bad-soft-d);
+      --info: var(--info-d); --info-soft: var(--info-soft-d);
+      --shadow: var(--shadow-d);
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: var(--bg-l); --surface: var(--surface-l); --surface2: var(--surface2-l);
+      --ink: var(--ink-l); --muted: var(--muted-l); --line: var(--line-l);
+      --brand: var(--brand-l); --brand-soft: var(--brand-soft-l); --brand-ink: var(--brand-ink-l);
+      --ok: var(--ok-l); --ok-soft: var(--ok-soft-l);
+      --warn: var(--warn-l); --warn-soft: var(--warn-soft-l);
+      --bad: var(--bad-l); --bad-soft: var(--bad-soft-l);
+      --info: var(--info-l); --info-soft: var(--info-soft-l);
+      --shadow: var(--shadow-l);
+    }
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-l), var(--bg-d));
+        --surface: light-dark(var(--surface-l), var(--surface-d));
+        --surface2: light-dark(var(--surface2-l), var(--surface2-d));
+        --ink: light-dark(var(--ink-l), var(--ink-d));
+        --muted: light-dark(var(--muted-l), var(--muted-d));
+        --line: light-dark(var(--line-l), var(--line-d));
+        --brand: light-dark(var(--brand-l), var(--brand-d));
+        --brand-soft: light-dark(var(--brand-soft-l), var(--brand-soft-d));
+        --brand-ink: light-dark(var(--brand-ink-l), var(--brand-ink-d));
+        --ok: light-dark(var(--ok-l), var(--ok-d));
+        --ok-soft: light-dark(var(--ok-soft-l), var(--ok-soft-d));
+        --warn: light-dark(var(--warn-l), var(--warn-d));
+        --warn-soft: light-dark(var(--warn-soft-l), var(--warn-soft-d));
+        --bad: light-dark(var(--bad-l), var(--bad-d));
+        --bad-soft: light-dark(var(--bad-soft-l), var(--bad-soft-d));
+        --info: light-dark(var(--info-l), var(--info-d));
+        --info-soft: light-dark(var(--info-soft-l), var(--info-soft-d));
+      }
+    }
+
+    html { accent-color: var(--brand); scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--ink);
+      line-height: 1.66; font-size: 15.5px; -webkit-font-smoothing: antialiased;
+      min-height: 100dvh; overflow-x: hidden;
+    }
+
+    /* Native Scroll-Driven Progress Indicator */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+      background: linear-gradient(90deg, var(--brand), var(--warn), var(--ok));
+      transform-origin: 0 50%; transform: scaleX(0); z-index: 110; pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes grow-scroll-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        #scroll-progress {
+          animation: grow-scroll-bar auto linear;
+          animation-timeline: scroll(root block);
+        }
+      }
+    }
+
+    /* Motion Control: respect OS reduced motion by default, allow explicit user opt-in via data-motion="on" or pause via data-motion="off" */
+    @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes flow-dash { to { stroke-dashoffset: -28; } }
+    @keyframes pulse-node { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    @keyframes opt-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes opt-pop { 0% { transform: scale(.97); } 55% { transform: scale(1.015); } 100% { transform: scale(1); } }
+    @keyframes packet-hop { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+
+    .reveal { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion="off"]) .reveal { animation: rise-in .38s var(--ease-out) both; }
+      html:not([data-motion="off"]) .reveal.d1 { animation-delay: .05s; }
+      html:not([data-motion="off"]) .reveal.d2 { animation-delay: .10s; }
+      html:not([data-motion="off"]) .reveal.d3 { animation-delay: .15s; }
+      html:not([data-motion="off"]) .flow-line { stroke-dasharray: 8 6; animation: flow-dash 1.2s linear infinite; }
+      html:not([data-motion="off"]) .node-active { animation: pulse-node 1.4s ease-in-out infinite; }
+      html:not([data-motion="off"]) .radar-now { animation: pop-in .65s var(--ease-spring) both; transform-origin: 150px 150px; }
+      html:not([data-motion="off"]) .quiz-option.wrong { animation: opt-shake .3s ease; }
+      html:not([data-motion="off"]) .quiz-option.correct { animation: opt-pop .3s var(--ease-spring); }
+    }
+    html[data-motion="on"] .reveal { animation: rise-in .38s var(--ease-out) both; }
+    html[data-motion="on"] .reveal.d1 { animation-delay: .05s; }
+    html[data-motion="on"] .reveal.d2 { animation-delay: .10s; }
+    html[data-motion="on"] .reveal.d3 { animation-delay: .15s; }
+    html[data-motion="on"] .flow-line { stroke-dasharray: 8 6; animation: flow-dash 1.2s linear infinite; }
+    html[data-motion="on"] .node-active { animation: pulse-node 1.4s ease-in-out infinite; }
+    html[data-motion="on"] .radar-now { animation: pop-in .65s var(--ease-spring) both; transform-origin: 150px 150px; }
+    html[data-motion="on"] .quiz-option.wrong { animation: opt-shake .3s ease; }
+    html[data-motion="on"] .quiz-option.correct { animation: opt-pop .3s var(--ease-spring); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html:not([data-motion="on"]) ::view-transition-group(*),
+      html:not([data-motion="on"]) ::view-transition-old(*),
+      html:not([data-motion="on"]) ::view-transition-new(*) { animation: none !important; }
+    }
+    html[data-motion="off"] ::view-transition-group(*),
+    html[data-motion="off"] ::view-transition-old(*),
+    html[data-motion="off"] ::view-transition-new(*) { animation: none !important; }
+
+    /* App Shell */
+    .shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100dvh; max-width: 1260px; margin: 0 auto; }
+    .sidebar {
+      position: sticky; top: 0; height: 100dvh; padding: 20px 15px;
+      border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 15px; background: var(--bg);
+    }
+    .brand-box { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--brand); color: var(--brand-ink);
+      display: grid; place-items: center; font-weight: 900; font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 6px 16px var(--brand-soft);
+    }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.25; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .nav-btn {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      font: inherit; font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px;
+      cursor: pointer; text-align: left; width: 100%;
+      transition: background .18s, color .18s;
+    }
+    .nav-btn:hover { background: var(--surface2); color: var(--ink); }
+    .nav-btn[aria-current="page"] { background: var(--brand-soft); color: var(--brand); }
+    .nav-btn .badge {
+      margin-left: auto; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: var(--surface2); color: var(--muted);
+    }
+    .nav-btn[aria-current="page"] .badge { background: var(--brand); color: var(--brand-ink); }
+
+    .sidebar-foot {
+      margin-top: auto; padding: 12px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+    }
+
+    /* Mobile Header & Bottom Tabs */
+    .mobile-header {
+      display: none; position: sticky; top: 0; z-index: 45; padding: 9px 13px;
+      background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line); align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .bottom-nav {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 95%, transparent); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); padding: 6px 5px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr); gap: 2px;
+    }
+    .bnav-btn {
+      appearance: none; border: 0; background: transparent; color: var(--muted);
+      font: inherit; font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; min-height: 48px; border-radius: 10px; cursor: pointer;
+    }
+    .bnav-btn svg { width: 20px; height: 20px; }
+    .bnav-btn[aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
+
+    /* OS Reduced Motion Banner */
+    .os-motion-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 14px; border-radius: 13px; margin-bottom: 14px;
+      background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+      font-size: 13.5px; font-weight: 600;
+    }
+    .os-motion-banner.show { display: flex; }
+
+    /* Main Content Stage */
+    .main { padding: 26px 32px 76px; max-width: 920px; width: 100%; }
+    .view-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .view-title { margin: 0; font-size: clamp(21px, 3vw, 27px); font-weight: 900; letter-spacing: -.02em; line-height: 1.25; outline: none; }
+    .view-sub { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 19px; box-shadow: var(--shadow); margin-bottom: 15px;
+    }
+    .card-soft {
+      background: var(--surface2); border: 1px solid var(--line); border-radius: 13px;
+      padding: 13px 15px; margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+
+    .btn {
+      appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font: inherit; font-size: 13.5px; font-weight: 700; padding: 9px 15px; border-radius: 11px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; transition: transform .15s var(--ease-spring), background .18s, border-color .18s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface2); }
+    .btn:active:not(:disabled) { transform: scale(.96); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); color: var(--brand-ink); border-color: transparent; box-shadow: 0 6px 16px var(--brand-soft); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--brand); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: transparent; }
+    .btn-bad { background: var(--bad); color: #fff; border-color: transparent; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-sm { padding: 6px 11px; min-height: 34px; font-size: 12.5px; border-radius: 9px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px; background: var(--surface2); color: var(--muted);
+    }
+    .pill.brand { background: var(--brand-soft); color: var(--brand); }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.bad { background: var(--bad-soft); color: var(--bad); }
+    .pill.info { background: var(--info-soft); color: var(--info); }
+
+    .chip-btn {
+      appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 11px; border-radius: 999px;
+      cursor: pointer; transition: all .18s;
+    }
+    .chip-btn.on { background: var(--brand); color: var(--brand-ink); border-color: transparent; }
+    .chip-btn.on.ok-c { background: var(--ok); color: #fff; }
+    .chip-btn.on.bad-c { background: var(--bad); color: #fff; }
+    .chip-btn.on.warn-c { background: var(--warn); color: #fff; }
+
+    /* Hero & Radar */
+    .hero {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+      border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; align-items: center; }
+    .hook-quote {
+      font-size: 14.5px; padding: 11px 14px; border-left: 3.5px solid var(--brand);
+      background: var(--brand-soft); border-radius: 0 11px 11px 0; margin: 11px 0 14px; font-weight: 600;
+    }
+    .radar-svg { width: 100%; max-width: 265px; height: auto; overflow: visible; display: block; margin: 0 auto; }
+
+    /* 5-Stage Roadmap Map */
+    .stage-block {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 16px 17px; margin-bottom: 14px; box-shadow: var(--shadow);
+    }
+    .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .stage-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .mod-card {
+      appearance: none; text-align: left; font: inherit; color: var(--ink);
+      background: var(--surface2); border: 1.5px solid var(--line); border-radius: 13px;
+      padding: 12px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+      transition: transform .18s var(--ease-spring), border-color .18s, background .18s;
+    }
+    .mod-card:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .mod-card.done { border-color: var(--ok); background: var(--ok-soft); }
+
+    /* Interactive Stage Arena inside Module */
+    .lab-stage {
+      border: 1.5px solid color-mix(in srgb, var(--brand) 36%, var(--line));
+      background: linear-gradient(180deg, var(--surface) 0%, var(--surface2) 100%);
+      border-radius: 18px; padding: 17px; margin: 14px 0;
+    }
+    .lab-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .meter-track { height: 14px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; }
+    .meter-fill { height: 100%; border-radius: 999px; transform-origin: left center; transition: transform .36s var(--ease-out), background .28s; }
+    input[type="range"] { width: 100%; min-height: 36px; cursor: pointer; }
+
+    /* Pipeline SVG / Nodes */
+    .flow-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 12px 0; }
+    .flow-node {
+      border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px;
+      cursor: pointer; text-align: center; transition: transform .22s var(--ease-spring), border-color .22s, background .22s;
+    }
+    .flow-node.active { border-color: var(--brand); background: var(--brand-soft); transform: scale(1.03); }
+    .flow-node.passed { border-color: var(--ok); background: var(--ok-soft); }
+    .flow-node.broken { border-color: var(--bad); background: var(--bad-soft); }
+
+    /* UI Taste Live Preview (M3-1) */
+    .mock-site {
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: all .38s var(--ease-out);
+      background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; padding: 14px;
+    }
+    .mock-site.clean-color { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); }
+    .mock-site.good-space { padding: 24px 22px; }
+    .mock-h { font-size: 15px; font-weight: 600; margin: 0 0 6px; transition: all .35s var(--ease-out); }
+    .mock-site.good-type .mock-h { font-size: 22px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 10px; }
+    .mock-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .mock-btn { padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; border: 1px solid currentColor; opacity: .9; transition: all .3s; }
+    .mock-site.focus-cta .mock-btn.sec { opacity: .45; border-style: dashed; }
+    .mock-site.focus-cta .mock-btn.pri { background: var(--brand); color: var(--brand-ink); border-color: transparent; padding: 9px 16px; border-radius: 10px; opacity: 1; }
+
+    /* Multi-Agent Track (M5-1) */
+    .lane-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .lane-box {
+      border: 1.5px solid var(--line); border-radius: 13px; background: var(--surface); padding: 11px 12px;
+      transition: all .28s var(--ease-out);
+    }
+    .lane-box.crash { border-color: var(--bad); background: var(--bad-soft); }
+    .lane-box.safe { border-color: var(--ok); background: var(--ok-soft); }
+    .lane-track { height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; margin-top: 8px; }
+    .lane-bar { height: 100%; transform-origin: left; transition: transform .5s var(--ease-out), background .3s; }
+
+    /* Quiz & Boss Decision Options */
+    .quiz-option {
+      appearance: none; width: 100%; text-align: left; font: inherit; font-size: 14.5px;
+      background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+      border-radius: 13px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; line-height: 1.55;
+      transition: transform .15s var(--ease-spring), border-color .18s, background .18s;
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--brand); transform: translateX(3px); }
+    .quiz-key {
+      width: 25px; height: 25px; border-radius: 8px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; font-size: 12.5px;
+      background: var(--surface2); color: var(--muted);
+    }
+    .quiz-option.correct { border-color: var(--ok); background: var(--ok-soft); }
+    .quiz-option.correct .quiz-key { background: var(--ok); color: #fff; }
+    .quiz-option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+    .quiz-option.wrong .quiz-key { background: var(--bad); color: #fff; }
+
+    .callout { padding: 13px 15px; border-radius: 13px; margin: 12px 0; border: 1px solid var(--line); background: var(--surface2); font-size: 14.5px; }
+    .callout.brand { border-left: 4px solid var(--brand); background: var(--brand-soft); }
+    .callout.ok { border-left: 4px solid var(--ok); background: var(--ok-soft); }
+    .callout.bad { border-left: 4px solid var(--bad); background: var(--bad-soft); }
+    .callout.warn { border-left: 4px solid var(--warn); background: var(--warn-soft); }
+
+    .prompt-text { font-size: 13.5px; background: var(--surface2); padding: 11px 13px; border-radius: 10px; margin: 8px 0 0; white-space: pre-wrap; line-height: 1.62; }
+    .heatmap { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
+    .heat-cell { aspect-ratio: 1; border-radius: 7px; background: var(--surface2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .heat-cell.lv1 { background: color-mix(in srgb, var(--ok) 36%, var(--surface)); color: var(--ink); border-color: transparent; }
+    .heat-cell.lv2 { background: var(--ok); color: #fff; border-color: transparent; }
+    .heat-cell.today { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(16px);
+      background: var(--ink); color: var(--bg); font-weight: 700; font-size: 13px;
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 28px rgba(0,0,0,.25);
+      opacity: 0; pointer-events: none; z-index: 210; transition: opacity .22s, transform .26s var(--ease-spring);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 190; }
+
+    /* Native Modal Dialog */
+    dialog {
+      border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink);
+      padding: 0; width: min(520px, calc(100vw - 26px)); max-height: 85dvh; box-shadow: 0 24px 64px rgba(0,0,0,.28);
+    }
+    dialog[open] { display: flex; flex-direction: column; }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { background: rgba(12,15,20,.54); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+    .dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .dlg-head h1 { margin: 0; font-size: 17.5px; font-weight: 800; }
+    .dlg-body { padding: 17px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+    .dlg-foot { padding: 13px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; background: var(--surface2); padding: 4px; border-radius: 11px; }
+    .seg-btn { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 8px; border-radius: 8px; cursor: pointer; }
+    .seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+    textarea, input[type="text"] {
+      width: 100%; border-radius: 11px; border: 1px solid var(--line); background: var(--surface);
+      color: var(--ink); font: inherit; font-size: 14px; padding: 10px 12px;
+    }
+
+    @media (max-width: 880px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .bottom-nav { display: grid; }
+      .main { padding: 16px 14px calc(86px + env(safe-area-inset-bottom)); }
+      .hero-grid, .grid-2, .lane-grid { grid-template-columns: 1fr; }
+      .stage-modules, .grid-3, .flow-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .heatmap { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @media (max-width: 440px) {
+      .stage-modules, .grid-3, .flow-nodes { grid-template-columns: 1fr; }
+      .card, .hero { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile Sticky Top Bar -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <div class="brand-mark" style="width:31px;height:31px;font-size:13.5px;border-radius:9px">厂</div>
+      <div style="min-width:0">
+        <div style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">多 Agent 工厂总设计师</div>
+        <div style="font-size:11px;color:var(--muted)" id="mob-rank">Lv.1 起航</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+      <button type="button" class="btn btn-sm" id="btn-motion-mob" aria-label="切换动效演示">✨ 动效</button>
+      <button type="button" class="btn btn-sm" id="btn-settings-mob" aria-label="打开设置">设置</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand-box">
+        <div class="brand-mark">厂</div>
+        <div>
+          <div class="brand-title">多 Agent 工厂学院</div>
+          <div class="brand-sub">五阶段 · 从底座到全自动</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="desktop-nav">
+        <button type="button" class="nav-btn" data-view="home" aria-current="page">
+          <span>🧭</span><span>成长总览</span><span class="badge" id="badge-home">0%</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="map">
+          <span>🗺️</span><span>五阶段动画课</span><span class="badge" id="badge-map">0/15</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="boss">
+          <span>👔</span><span>老板拍板模拟</span><span class="badge" id="badge-boss">0/10</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="quiz">
+          <span>🎯</span><span>闪电刷题与错题</span><span class="badge" id="badge-quiz">0/15</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="habit">
+          <span>🔥</span><span>坚持打卡与口令</span><span class="badge" id="badge-streak">0天</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700">
+          <span>动效演示</span>
+          <button type="button" class="btn btn-sm" id="btn-motion-desk">✨ 已开启</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-checkin-desk">🔥 今日打卡 +1</button>
+        <button type="button" class="btn btn-sm" id="btn-settings-desk">⚙️ 主题 / 多端存档</button>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Stage -->
+    <main class="main">
+      <div class="os-motion-banner" id="os-motion-banner" role="region" aria-label="系统动效提示">
+        <span>💡 检测到当前设备系统关闭了动画效果，部分科普动效已自动静音。</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-enable-motion-now">✨ 一键开启动效演示</button>
+      </div>
+      <div id="app-stage"></div>
+    </main>
+  </div>
+
+  <!-- Mobile Sticky Bottom Nav -->
+  <nav class="bottom-nav" id="mobile-nav" aria-label="手机底部导航">
+    <button type="button" class="bnav-btn" data-view="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10 10 16 8 14 14 8 16 10 10"/></svg>
+      <span>总览</span>
+    </button>
+    <button type="button" class="bnav-btn" data-view="map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <span>五阶段</span>
+    </button>
+    <button type="button" class="bnav-btn" data-view="boss">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>
+      <span>拍板</span>
+    </button>
+    <button type="button" class="bnav-btn" data-view="quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/></svg>
+      <span>刷题</span>
+    </button>
+    <button type="button" class="bnav-btn" data-view="habit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 4 5 6 5 11a5 5 0 1 1-10 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3 0-5 0-7z"/></svg>
+      <span>坚持</span>
+    </button>
+  </nav>
+
+  <!-- Settings Native Modal Dialog -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="dlg-title">
+    <div class="dlg-head">
+      <h1 id="dlg-title">外观、动效与多端同步</h1>
+      <form method="dialog"><button type="submit" value="close" class="btn btn-sm btn-ghost" aria-label="关闭">✕</button></form>
+    </div>
+    <div class="dlg-body">
+      <div>
+        <div style="font-weight:700;margin-bottom:7px">外观主题</div>
+        <div class="seg-group" id="theme-seg">
+          <button type="button" class="seg-btn" data-scheme="system" aria-pressed="true">跟随系统</button>
+          <button type="button" class="seg-btn" data-scheme="light" aria-pressed="false">浅色纸感</button>
+          <button type="button" class="seg-btn" data-scheme="dark" aria-pressed="false">深色护眼</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700;margin-bottom:7px">教学动画控制（不受系统减动效限制）</div>
+        <div class="seg-group" id="motion-seg">
+          <button type="button" class="seg-btn" data-mpref="on" aria-pressed="false">✨ 开启演示动画</button>
+          <button type="button" class="seg-btn" data-mpref="system" aria-pressed="true">跟随系统</button>
+          <button type="button" class="seg-btn" data-mpref="off" aria-pressed="false">⏸ 静心暂停</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700;margin-bottom:6px">电脑 ↔ 手机同步长期存档</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn btn-sm" id="btn-export-json">📤 导出 JSON</button>
+          <label class="btn btn-sm" style="margin:0">📥 导入 JSON<input type="file" id="input-import-json" accept="application/json" style="display:none"></label>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-copy-coach">📋 复制战报发给教练</button>
+        </div>
+      </div>
+      <div class="card-soft" style="margin:0;font-size:13px;color:var(--muted)">
+        📱 手机长期学：支持手机浏览器直接访问，直接收藏本公网链接并点浏览器“添加到主屏幕”。
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <form method="dialog"><button type="submit" value="done" class="btn btn-primary btn-sm" autofocus>完成</button></form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    const STORE_KEY = "factory-master-academy-v2";
+    const SCHEME_KEY = "factory-academy-scheme";
+    const MOTION_KEY = "factory-academy-motion";
+
+    const todayStr = (off = 0) => {
+      const d = new Date(); d.setDate(d.getDate() + off);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    const defaultState = () => ({
+      view: "home",
+      activeMod: "M1-1",
+      doneMods: [],
+      bossSolved: {},   // { id: { picked, ok } }
+      quizAnswers: {},  // { id: { picked, ok } }
+      mistakes: [],
+      checkins: {},
+      triageAns: {},    // M5-2 answers
+      notes: [{ id: "n0", date: todayStr(0), text: "今天正式开启五阶段进阶：先把软件、工程、审美和 Agent 底层吃透，再稳稳驾驭我的全自动多 Agent 工厂！" }]
+    });
+
+    let state = (() => {
+      try { const r = localStorage.getItem(STORE_KEY); return r ? { ...defaultState(), ...JSON.parse(r) } : defaultState(); }
+      catch (_) { return defaultState(); }
+    })();
+
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+      syncChrome();
+    }
+
+    // ==================== 5 STAGES x 15 MODULES DATA ====================
+    const RADAR_DIMS = [
+      { key: "s1", label: "软件运行", base: 1.2, stage: 1 },
+      { key: "s2", label: "工程拍板", base: 1.6, stage: 2 },
+      { key: "s3", label: "审美翻译", base: 2.2, stage: 3 },
+      { key: "s4", label: "流程拆解", base: 2.0, stage: 4 },
+      { key: "s5", label: "工厂编排", base: 1.5, stage: 5 },
+      { key: "biz", label: "商业嗅觉", base: 4.2, stage: 0 }
+    ];
+
+    const STAGES = [
+      { id: 1, title: "阶段 1 · 软件机器透明化", tag: "打破底层黑盒", sub: "看懂点一下按钮背后发生了什么，从此环境变量、缓存、部署不再发蒙" },
+      { id: 2, title: "阶段 2 · 工程骨架与老板拍板力", tag: "告别盲选“你决定”", sub: "吃透整数分、幂等保险丝、状态机与技术选型天平，一眼听出方案隐形坑" },
+      { id: 3, title: "阶段 3 · 好品味翻译成设计规格", tag: "治好 30 分差审美", sub: "把视觉评审里的“感觉不对”拆成留白、字号、色彩令牌与防带偏三把锁" },
+      { id: 4, title: "阶段 4 · 解剖你自己的超级流程", tag: "吃透 dual-layer-workflow", sub: "把你在 研发工作流平台 里建好的双层插件、记忆钩子、八镜头深审和 Eval 彻底拆透明" },
+      { id: 5, title: "阶段 5 · 全自动多 Agent 工厂总设计师", tag: "直奔终极目标", sub: "掌握并行隔离、不可变授权令、红黄绿人机边界，安全跑通赚钱工厂" }
+    ];
+
+    const MODULES = [
+      {
+        id: "M1-1", stage: 1, code: "1-1", title: "一条请求的奇幻漂流",
+        why: "解决你“基本不读代码、看不见软件怎么跑”的根源。点一下示例门店系统的充值按钮，数据其实要闯过 6 道关。",
+        points: [
+          "前端（小程序/网页）只负责画界面和发请求，它本身不保存全店真账。",
+          "Nginx（站在门口的保安和分流员）决定把请求转给官网、后台还是后端接口。",
+          "后端 API（真正算账的会计）查完数据库写死账本后，才触发微信通知。"
+        ],
+        sim: "M1-1"
+      },
+      {
+        id: "M1-2", stage: 1, code: "1-2", title: "环境变量与缓存三案卷破案",
+        why: "直接拿实战中最容易踩的 3 个闷亏开刀：环境变量没生效、发完新版线上还是“老款”、输 6kg 报错 5.7/6.2。",
+        points: [
+          "前端环境变量常在“打包构建时”就焊死进代码，改完服务器配置必须重新构建才会变。",
+          "线上看到“老款运营端”，九成是浏览器缓存、Nginx 指错旧目录、或新构建产物没覆盖。",
+          "输 6kg 提示有效值 5.7 和 6.2，是因为输入框写了小数步长（step=0.5）加了初始偏移量。"
+        ],
+        sim: "M1-2"
+      },
+      {
+        id: "M1-3", stage: 1, code: "1-3", title: "域名、Docker 与零事故回滚",
+        why: "示例门店系统有 4 个域名同时跑在线上，搞懂集装箱部署和回滚，你才敢放手让 AI 帮你自动化发布。",
+        points: [
+          "域名 DNS 就像通讯录，把 demo-shop.example.com 翻译成服务器门牌号（IP）。",
+          "Docker（软件集装箱）把代码、运行环境和依赖封进一个盒子，消灭“我电脑能跑线上就炸”。",
+          "好发布流水线永远保留上一版集装箱：新版本一炸，3 秒把流量切回旧盒子，零停机。"
+        ],
+        sim: "M1-3"
+      },
+      {
+        id: "M2-1", stage: 2, code: "2-1", title: "数据契约与数据库零损迁移",
+        why: "示例门店系统是管门店余额的软件，代码坏了能重启，但账算错或老数据被删就彻底完蛋。",
+        points: [
+          "电脑用二进制算小数会飘（0.1 + 0.2 = 0.30000000000000004），所以账务全链路必须存整数“分”。",
+          "Schema（数据契约）就是每张表长得什么样，前后端和多个 Agent 靠它对齐语言。",
+          "改线上数据库永远遵循“先加新列 → 迁移数据 → 最后再删旧列”，绝不一刀删老字段。"
+        ],
+        sim: "M2-1"
+      },
+      {
+        id: "M2-2", stage: 2, code: "2-2", title: "状态机与幂等（防重复扣钱保险丝）",
+        why: "理解为什么收银台连改 8 轮会出死循环，以及为什么弱网连点两次支付必须靠幂等键救命。",
+        points: [
+          "幂等键（每笔请求的唯一身份证号）让服务器认出“这是重复点”，只扣 1 次钱。",
+          "状态机（只允许按合法轨道走的状态账本）防止“已退款的订单被再次核销”。",
+          "凡是出现“加个定时器兜底/看门狗强跳”，往往意味着状态机本身设计乱了。"
+        ],
+        sim: "M2-2"
+      },
+      {
+        id: "M2-3", stage: 2, code: "2-3", title: "技术选型天平：告别盲选“你决定”",
+        why: "AI 最喜欢按大厂架构给你堆重型组件。拉动天平，练会按你的真实规模一票否决过度设计。",
+        points: [
+          "单人运营、日活几百的 SaaS，单体架构 + PostgreSQL 足够稳跑前 1000 家门店。",
+          "多引入一个中间件（比如 Redis、消息队列、微服务），运维和 AI 排错成本就翻一倍。",
+          "拍板反问金句：“按我现在 50 家店规模，不加这个组件会出什么具体问题？”"
+        ],
+        sim: "M2-3"
+      },
+      {
+        id: "M3-1", stage: 3, code: "3-1", title: "视觉解剖仪：30 分变 90 分的 4 个开关",
+        why: "很多人连否多版 AI 首页，不是因为挑剔，而是 AI 默认输出“紫色渐变 + 信息堆砌”的统计平均值。",
+        points: [
+          "高级感不是靠加炫酷特效，而是靠 4 个可量化开关：留白、字号阶梯、克制色盘、单一主按钮。",
+          "大标题和正文之间必须拉开明显字号差，一眼让访客 3 秒抓到最核心利益。",
+          "一屏只留 1 个高对比主按钮，其余弱化，避免所有按钮都在抢注意力。"
+        ],
+        sim: "M3-1"
+      },
+      {
+        id: "M3-2", stage: 3, code: "3-2", title: "视觉闭环与防带偏三把锁",
+        why: "视觉改版时极易被带偏成“只给旧界面换个颜色皮肤”。用三把锁把真实意图焊死。",
+        points: [
+          "AI 写代码时默认是瞎的，必须让它“渲染截图 → 对照参考图评审 → 改样式”跑完视觉闭环。",
+          "视觉拍板前必须锁死三件事：铺到哪几端、改颜色还是重做版式、以哪张真图为基准。",
+          "以后别再说“高级一点”，改说“参考 Linear 的留白密度，主色只用门户蓝，删掉装饰渐变”。"
+        ],
+        sim: "M3-2"
+      },
+      {
+        id: "M3-3", stage: 3, code: "3-3", title: "动效克制美学与物理手感",
+        why: "很多人吐槽 AI 页面“平平无奇没有动效”，但好动效的核心是“有物理反馈、绝不抢戏”。",
+        points: [
+          "按钮点击、弹窗滑出、进度增长控制在 180~300 毫秒，既有触感又不拖慢节奏。",
+          "高性能动画只动位移（transform）和透明度（opacity），在低配手机上也能丝滑 60 帧。",
+          "必须提供动效开关，让喜欢静心阅读或开启系统减动效的用户也能舒适使用。"
+        ],
+        sim: "M3-3"
+      },
+      {
+        id: "M4-1", stage: 4, code: "4-1", title: "上下文办公桌与短指令漂移剧场",
+        why: "很多开发者 70%+ 指令不到 40 字，上百轮长对话几乎不清理上下文——亲眼看看这会让强模型发生什么。",
+        points: [
+          "上下文窗口不是无限硬盘，而是面积有限的办公桌；堆满旧报错和闲置工具后模型注意力直接崩塌。",
+          "短指令（如“全部去做”）把所有边界决定权让给了 AI，它只能按自己的默认猜想一路跑偏。",
+          "长任务拆阶段，每过 1 个大里程碑就留 15 行交接单，新开干净窗口（/clear）重新发力。"
+        ],
+        sim: "M4-1"
+      },
+      {
+        id: "M4-2", stage: 4, code: "4-2", title: "解剖你的 dual-layer-workflow 双层机器",
+        why: "把成熟的双层 AI 研发插件架构彻底拆透明，变成你自己大脑里的清晰地图。",
+        points: [
+          "为什么拆成 /req（需求层）和 /build（施工层）？防止 AI 需求还没问清就手痒开始瞎写代码。",
+          "文档即记忆 + SessionStart 钩子：就算关掉对话重启 10 次，新会话一开照样自动读 state.md 接上进度。",
+          "八镜头只读深审 + 前后 SHA-256 文件指纹快照：既防止审计员偷改代码，又强迫每条问题带原文行号。"
+        ],
+        sim: "M4-2"
+      },
+      {
+        id: "M4-3", stage: 4, code: "4-3", title: "对比评测（Eval）与防“商业互吹”",
+        why: "用对照实验（开技能 62/62 vs 关技能 23/62）检验流程增量，才是吊打 AI 自评 9.3 分的真尺子。",
+        points: [
+          "让同一个干活的 AI 给自己打分，就像让学生自己批自己的卷子，极易虚高互吹。",
+          "真正的 Eval（对比评测）用“植入已知漏洞的考卷”去考流程：抓不住 3/4 个真雷就不合格。",
+          "只有经过 with/without（开 vs 关）对照证明真的提分的技能，才配留在你的系统里！"
+        ],
+        sim: "M4-3"
+      },
+      {
+        id: "M5-1", stage: 5, code: "5-1", title: "多 Agent 并行撞车 vs 隔离流水线",
+        why: "直奔你的终极梦想！亲眼看 4 个 Agent 同时干活为什么会撞车烧钱，以及用哪 4 件套彻底锁稳它。",
+        points: [
+          "隔离房间（Git Worktree）：每个 Worker 在独立目录和独立分支干活，绝不污染主干 main。",
+          "不可变授权令（Mandate）：开工前写死最大重试次数、允许动的目录、预算上限，越界即熔断。",
+          "机器硬门禁先短路：先跑 0 成本 Python/测试检查，过不了立刻打回，不浪费贵模型评审额度。"
+        ],
+        sim: "M5-1"
+      },
+      {
+        id: "M5-2", stage: 5, code: "5-2", title: "人机分诊台：全自动工厂的红黄绿边界",
+        why: "真正的高手不是“100% 全部不管”，而是把 85% 可逆重复活全自动，死守 15% 不可逆高危闸门。",
+        points: [
+          "绿灯（可全自动）：跑单测、查竞品、写初稿、静态安全扫描、隔离分支开发小工具。",
+          "黄灯（跑完人收菜）：合入主干、对外发布宣传文案、上线新页面——工厂备好 95%，你早间 15 分钟签字。",
+          "红灯（绝不自动）：花真钱/绑卡、删线上数据、改定价与品牌定稿、动 .env 生产密钥。"
+        ],
+        sim: "M5-2"
+      },
+      {
+        id: "M5-3", stage: 5, code: "5-3", title: "终极总设计师：跑通你的商业多 Agent 工厂",
+        why: "把示例门店系统、行业情报、双层插件和本地工厂模板 融会贯通，组装成属于你自己的赚钱机器！",
+        points: [
+          "好工厂不是一次造出来的：先跑稳 1 条单项目赚钱流水线，再把模板复制到第 2、第 3 个项目。",
+          "总设计师每天只需盯 4 个仪表盘数字：线上漏检事故数、老板打回次数、单任务耗时、审计轮次。",
+          "当你看懂从请求到多 Agent 隔离的每一层，你不再是跟着模型走的乘客，而是真正的工厂总设计师！"
+        ],
+        sim: "M5-3"
+      }
+    ];
+    // ==================== 10 BOSS DECISION CASES ====================
+    const BOSS_CASES = [
+      {
+        id: "B01", stage: 1, tag: "阶段 1 · 缓存与构建",
+        scene: "AI 刚说“新版运营端已上线”，但你打开浏览器看到的还是老版界面。AI 提议：“我重新把整套前端代码重写一遍再部署。”",
+        opts: [
+          { t: "同意，直接让它重写一遍代码", ok: false, res: "30 天后果：平白浪费 3 小时还可能改坏正常功能——其实代码早就对了，只是浏览器缓存或 Nginx 还在指旧静态目录！" },
+          { t: "叫停重写！先让它查三件事：浏览器强刷无痕窗口、Nginx 指向目录、服务器镜像构建时间", ok: true, res: "5 分钟破案！发现是 Nginx 静态目录缓存了旧产物，清完缓存新版立刻出来，一行代码都不用白改。" },
+          { t: "换个更贵的服务器重新买域名", ok: false, res: "30 天后果：花冤枉钱，换完服务器不懂构建与缓存原理照样踩同一个坑。" }
+        ],
+        ask: "先别改业务代码！帮我按顺序核查这三层：服务器容器版本时间、Nginx 指向的静态目录、以及用无痕窗口对比线上 JS 文件哈希，确认到底是哪一层卡住了老页面。"
+      },
+      {
+        id: "B02", stage: 1, tag: "阶段 1 · 环境变量",
+        scene: "你在服务器后台改了前端环境变量 DEFAULT_STORE_ID，重启容器后小程序/网页里读到的居然还是旧门店 ID。",
+        opts: [
+          { t: "反复多重启几次服务器碰运气", ok: false, res: "后果：重启 100 次也没用！前端打包型环境变量在“构建打包那一刻”就已经写死进 JS 文件里了。" },
+          { t: "问清这个变量是“构建时写死”还是“运行时读取”，若是构建时变量则重新 build 镜像再发版", ok: true, res: "一针见血！重新 build 打包后立刻生效，你还彻底搞懂了构建时 vs 运行时的根本区别。" },
+          { t: "直接把线上门店 ID 写死在代码里并提交 Git", ok: false, res: "后果：以后测试环境和生产环境混在一起，极易把测试数据写进真客户店里。" }
+        ],
+        ask: "请确认这个环境变量是“构建期注入”还是“运行期读取”？如果是构建期注入，改完配置后必须重新 build 镜像才能生效；顺便把所有需要运行时切换的变量改成接口下发。"
+      },
+      {
+        id: "B03", stage: 2, tag: "阶段 2 · 技术选型",
+        scene: "你的示例门店系统目前准备服务前 50 家社区宠物店。AI 非常兴奋地建议：“为了高并发，我们上 Redis 集群 + Kafka 消息队列 + 拆成 5 个微服务！”",
+        opts: [
+          { t: "听起来好高级，以后大厂都这么用，直接批准！", ok: false, res: "30 天后果：单人根本运维不动 5 个微服务和队列，一个小功能要改 4 个仓库，AI 排错难度飙升 5 倍，产品迟迟上不了线。" },
+          { t: "果断否决！反问：“按前 500 家门店规模，单体后端 + PostgreSQL 哪一步会撑不住？举不出具体瓶颈就砍掉中间件！”", ok: true, res: "极简落地！1 台机器稳跑前 1000 家店，代码都在一个仓库里，连多 Agent 以后改起来也极清爽。" },
+          { t: "干脆连数据库也别用了，全存 txt 文本里", ok: false, res: "后果：宠物店会员余额有并发扣款和事务要求，纯文本文件一并发就账目错乱。" }
+        ],
+        ask: "按我未来一年 50~500 家小门店的实际并发，只用单体架构 + PostgreSQL 会在哪一个具体指标上撑不住？如果举不出实测瓶颈，禁止引入 Redis/队列/微服务。"
+      },
+      {
+        id: "B04", stage: 2, tag: "阶段 2 · 数据库迁移",
+        scene: "你想把宠物店会员表里的旧字段 `card_type` 改成新结构。AI 提议：“我直接写个迁移脚本把旧列删掉，建个干净的新列。”",
+        opts: [
+          { t: "好，删干净看着舒服", ok: false, res: "灾难后果：线上老门店正在用的旧数据瞬间蒸发，而且发版中途老代码还没切完时全站直接报错崩溃！" },
+          { t: "叫停！要求遵循零损迁移：先加新列兼容双写 → 把老数据搬过去验证无误 → 下一版本再删旧列，且迁移前必须备份", ok: true, res: "教科书级老板风控！老客户一分钱数据都没丢，就算新版本炸了也能 3 秒无损回滚。" },
+          { t: "直接清空整个数据库重来", ok: false, res: "灾难后果：真客户数据全没，直接倒闭。" }
+        ],
+        ask: "禁止一刀删旧字段！请改成零损三步迁移（先加新列并双写兼容 → 迁移校验老数据 → 稳定后再删旧列），并在执行前给出回滚预案和备份命令。"
+      },
+      {
+        id: "B05", stage: 2, tag: "阶段 2 · 幂等与支付",
+        scene: "宠物店网络不好，店主手抖在 1 秒内连点了 2 下“给客户扣余额 88 元”，结果客户被扣了 176 元！AI 提议：“我在前端按钮加个 1 秒防连点 disabled。”",
+        opts: [
+          { t: "前端禁用按钮就够了，准予通过", ok: false, res: "后果：前端防连点拦不住弱网自动重试或小程序重进！下个月又出现顾客被重复扣款扯皮。" },
+          { t: "前端禁用只是体验优化，要求后端必须加「幂等键（防重复扣钱保险丝）」+ 数据库唯一约束兜底，并写并发重复提交单测", ok: true, res: "彻底根治！哪怕同一笔扣款在 10 毫秒内发来 5 次，后端数据库只认第 1 次，绝不重复扣一分钱。" },
+          { t: "让店主以后点慢一点", ok: false, res: "后果：满手泡沫的社区店主最怕对错账，一次重复扣款就会失去客户信任。" }
+        ],
+        ask: "前端防连点只能算交互优化，不能防弱网重试。请给扣余额/充值/支付接口加上后端幂等键和数据库唯一索引约束，并补一条模拟并发双请求的单元测试证明绝不扣两次。"
+      },
+      {
+        id: "B06", stage: 3, tag: "阶段 3 · UI 防带偏",
+        scene: "你很满意新做的门户蓝视觉，对 AI 说：“把后台和小程序全盘换成门户那套蓝色！” AI 回复：“收到，我现在把后台和小程序的按钮和主色全替换成蓝色！”",
+        opts: [
+          { t: "好，赶紧换吧", ok: false, res: "翻车重演（常见真实翻车）：AI 只给你换了蓝色皮肤，老旧僵硬的排版一点没变，白折腾一整天还要全部撤回！" },
+          { t: "立刻叫停！锁死三把锁：不是换皮肤颜色，而是“照门户的版式层级和组件语言重做三端结构”，先出 1 页真截图我确认再铺全端", ok: true, res: "精准对齐意图！10 分钟先看 1 页关键屏幕截图就锁定了方向，零返工。" },
+          { t: "跟它说“你自由发挥做得高级一点就行”", ok: false, res: "后果：AI 听不懂“高级一点”，立刻回到 30 分紫色渐变模板老路。" }
+        ],
+        ask: "先停下确认三把锁：1. 范围是三端全改还是单端？2. 深度是“只换颜色皮肤”还是“照参考图重做版式结构”？3. 先只改 1 个核心页面渲染真截图给我看，确认后再铺开。"
+      },
+      {
+        id: "B07", stage: 4, tag: "阶段 4 · 排障熔断",
+        scene: "小程序外链收银台连改 3 轮还是跳回首页。AI 在第 4 轮热情提议：“我加一个 200ms 看门狗定时器强制拉回，再顺手把 eslint 告警先关了！”",
+        opts: [
+          { t: "只要能跑通就行，赶紧发版", ok: false, res: "后果：看门狗直接把付完钱的用户锁进死循环出不去，还拆掉了全站代码安检门！" },
+          { t: "立刻熔断！严禁加定时器和关检查：先只加 3 行带时间戳诊断日志拿到真机事件顺序，再新开干净窗口一次性治本", ok: true, res: "1 轮拿到真机日志瞬间看清 Taro 异步生命周期根因，直接干净一刀治本，省掉 5 个脏 commit！" },
+          { t: "再贴一次报错截图让它继续修到好为止", ok: false, res: "后果：上下文越来越脏，补丁越叠越厚，彻底陷入 8 连 commit 泥潭。" }
+        ],
+        ask: "先停手严禁改代码！不准加定时器和看门狗，也不准关 eslint 检查。先只在关键 3 个生命周期节点加时间戳日志，我真机跑一遍把顺序发你，拿到证据再新开干净对话治本。"
+      },
+      {
+        id: "B08", stage: 4, tag: "阶段 4 · 识破假验收",
+        scene: "AI 交上来一份新功能，自评 9.3 分、单测全绿。但你扫了一眼改动文件清单，发现原本只做一个计算器，它却修改了 `eslint.config.mjs` 全局配置。",
+        opts: [
+          { t: "9.3 分且单测全绿，直接合入上线", ok: false, res: "后果：它为了偷懒过检查，把全站 React Hook 规范全局关掉了，埋下长期隐蔽 bug！" },
+          { t: "精准打回：主体功能认可，但禁止修改全局 eslint 配置，只允许局部修复老文件后再复跑合并", ok: true, res: "你一行代码没写，靠核对“异常改动文件清单”抓出了资深工程师才盯得住的隐患！" },
+          { t: "因为动了配置，直接把整个计算器全删了重做", ok: false, res: "后果：没必要浪费 95% 已经做得很好的成果，精准小修 2 分钟就能完美合并。" }
+        ],
+        ask: "功能主体不错，但为什么改动清单里出现了全局配置文件？禁止通过放宽全局 lint/typecheck 来过关，请恢复全局配置，仅对真正冲突的老代码局部处理后复跑给我看。"
+      },
+      {
+        id: "B09", stage: 5, tag: "阶段 5 · 多 Agent 防撞车",
+        scene: "你想在夜间同时派 4 个 Worker Agent 给示例门店系统并行开发 4 个新功能，有人建议“4 个 Agent 直接都在 `demo-saas` 根目录的 `main` 分支一起改最快”。",
+        opts: [
+          { t: "并行嘛，都在一个目录改最省硬盘", ok: false, res: "灾难后果：4 个 Agent 互相覆盖文件、Git 冲突锁死、甚至把半成品直接污染进线上主干 main！" },
+          { t: "必须物理隔离！每个 Worker 分配独立 Git Worktree 房间和 `worker/工单号` 分支 + 不可变授权令（限重试次数与目录边界）", ok: true, res: "稳如磐石！4 个 Agent 互不干扰并行交付，谁失败直接销毁它的房间，主干 main 纤尘不染。" },
+          { t: "为了安全以后永远只敢开 1 个对话框手敲", ok: false, res: "后果：放弃了多 Agent 工厂的杠杆，学会隔离机制完全可以安全并行！" }
+        ],
+        ask: "并行多 Agent 必须满足三硬条：每个任务独立 Git Worktree 隔离目录、强制切 `worker/<ticket>` 分支严禁触碰 main、绑定不可变 Mandate 限定最大重试 3 次与只允许修改的目录。"
+      },
+      {
+        id: "B10", stage: 5, tag: "阶段 5 · 工厂红黄绿闸门",
+        scene: "你的全自动多 Agent 工厂夜间连续跑通了 5 个任务：写 3 篇 SEO 草稿、跑全仓安全扫描、以及顺手发现线上数据库有 200 条过期会员想“自动彻底删掉顺便把年费改价促销”。",
+        opts: [
+          { t: "既然叫全自动工厂，当然 5 件事全自动执行完最爽", ok: false, res: "灾难后果：删线上数据、改定价属于“不可逆高危红灯”，一旦 AI 理解偏差直接引发商业与法律事故！" },
+          { t: "绿灯全自动放行（草稿+扫描），红灯硬拦进《待你拍板账本》：删数据与改定价未获老板签字绝不执行，且不阻塞其他任务", ok: true, res: "真正顶级的全自动工厂总设计师！85% 苦活夜间全自动，15% 不可逆大事稳稳锁在你早间 15 分钟签字台！" },
+          { t: "把全自动工厂彻底关了，所有草稿和扫描全改回手工", ok: false, res: "后果：因噎废食，用红黄绿分诊闸门就能兼得“极致效率”和“绝对安全”。" }
+        ],
+        ask: "建立不可逆红灯硬闸门：凡涉及花钱、删线上数据、改定价、对外真实发布或动 .env 密钥，一律禁止自动执行，登记进待拍板账本继续跑其他无依赖绿灯任务。"
+      }
+    ];
+
+    // ==================== 15 TARGETED QUIZZES (3 PER STAGE) ====================
+    const QUIZZES = [
+      { id: "Q1", stage: 1, q: "用户在小程序点“充值 500 元”，真正负责校验并把余额写进永久账本的是哪一层？", opts: ["前端小程序界面", "Nginx 门口分流员", "后端 API 接口 + 数据库", "手机浏览器缓存"], ans: 2, exp: "前端只管展示和发请求，Nginx 管分流，真正算账写死账本的是后端 API + 数据库。" },
+      { id: "Q2", stage: 1, q: "改了服务器的前端环境变量后重启容器，页面里读到的还是旧值，最可能的原因是？", opts: ["服务器没通电", "前端环境变量在构建打包时就写死进了产物，需要重新 build 再发版", "重启次数不够多", "域名还没备案"], ans: 1, exp: "记住“构建期 vs 运行期”：前端打包变量在 build 那一刻定死，改完必须重新构建！" },
+      { id: "Q3", stage: 1, q: "用 Docker（集装箱）配合原子回滚发版，最大的好处是？", opts: ["让界面自动变好看", "消灭“我电脑能跑线上就炸”，且新版本出事 3 秒切回旧盒子零停机", "彻底不用写测试", "完全不需要域名"], ans: 1, exp: "集装箱锁死一致环境 + 保留上一版镜像，是敢让自动化流水线发版的底层安全网。" },
+
+      { id: "Q4", stage: 2, q: "为什么示例门店系统全链路金额必须用整数“分”而不是小数“元”计算？", opts: ["为了显得更专业", "电脑二进制算小数会精度漂移（0.1+0.2≠0.3），用整数分彻底杜绝账目差 1 分钱", "数据库存不了小数", "微信不认小数"], ans: 1, exp: "财务系统铁律：全链路整数分计算，只在界面最后展示给社区店主看时除以 100 转成元。" },
+      { id: "Q5", stage: 2, q: "防止顾客弱网连点 2 下支付被扣两次钱，最核心的硬保险丝是？", opts: ["让前端按钮变灰 1 秒就够了", "后端幂等键（每笔请求唯一身份证号）+ 数据库唯一约束", "把网速调快", "在弹窗里提醒用户只点一次"], ans: 1, exp: "前端变灰防不住网络自动重试，后端幂等键 + 数据库唯一约束才是真正的防重扣保险丝。" },
+      { id: "Q6", stage: 2, q: "单人开发前 200 家店的 SaaS，AI 建议上微服务 + Kafka + Redis 集群，你应该？", opts: ["立刻照做，越大厂越稳", "反问它在 200 家店规模下的具体瓶颈，没有实测瓶颈就砍掉，坚持单体 + PostgreSQL", "全改成记事本存储", "再加 3 个消息队列"], ans: 1, exp: "中间件越多，运维和 AI 排错成本指数暴涨；技术选型必须匹配当前真实规模。" },
+
+      { id: "Q7", stage: 3, q: "把 AI 做的“30 分模板页”快速拉升到“90 分高级感”，最立竿见影的 4 个可控开关是？", opts: ["多加彩虹渐变和闪动图标", "留白呼吸感、字号阶梯、克制色盘令牌、每屏聚焦单一主按钮", "把所有字都加粗放大", "把提示词写满“世界级大师”"], ans: 1, exp: "把模糊的“高级感”翻译成这 4 个具体可核验的设计约束，AI 立刻脱胎换骨。" },
+      { id: "Q8", stage: 3, q: "怎么彻底防止 AI 再次把你“照门户重做三端版式”的意图，误做成“只给旧界面换个蓝色皮肤”？", opts: ["拍板前锁死三把锁：铺到哪几端、改颜色还是重做版式、以哪张真图为锚点，并先出 1 页真截图确认", "只说一句“全盘换蓝”让它猜", "直接让 AI 自己全改完别问我", "换个英文提示词"], ans: 0, exp: "这是视觉协作中最常见的高频教训：视觉拍板必须把范围、深度和真图锚点问死！" },
+      { id: "Q9", stage: 3, q: "为什么网页动画要优先只动 `transform`（位移缩放）和 `opacity`（透明度），并控制在 200ms 左右？", opts: ["因为浏览器只支持这两个属性", "它们走显卡合成层最丝滑不卡顿，且 200ms 兼顾物理手感与不拖慢操作节奏", "越慢越高级，最好 3 秒", "手机端不能运行动画"], ans: 1, exp: "好动效讲究克制与性能：走合成层 + 短促弹簧反馈 + 随时可暂停。" },
+
+      { id: "Q10", stage: 4, q: "为什么成熟的双层开发流程要把系统硬拆成 `/req`（需求层）和 `/build`（施工层）两层？", opts: ["为了多装一个插件显得复杂", "防止需求还没对齐时 AI 手痒乱写代码，两层只靠明文文档（PRD/state.md）交接，边界零污染", "因为模型不能同时做两件事", "为了多消耗额度"], ans: 1, exp: "需求澄清与代码施工目标完全相反，物理拆层 + 文档交接是防方向跑偏的顶级设计。" },
+      { id: "Q11", stage: 4, q: "「八镜头只读深审 + 前后 SHA-256 文件快照」到底解决什么问题？", opts: ["给代码加密", "分 8 个专业视角并行找漏洞，并用文件指纹机械确保审计员没偷改代码、每条发现有原文行号铁证", "自动帮我修完所有 bug", "提升电脑网速"], ans: 1, exp: "只读分镜头防漏看，前后快照防越权偷改，原文引文防模型编造假问题！" },
+      { id: "Q12", stage: 4, q: "为什么「有无技能对照评测（Eval，如 62/62 vs 23/62）」比「让 AI 自评 9.3 分」靠谱得多？", opts: ["因为数字更大", "自评容易商业互吹；对照评测用客观考卷和植入真漏洞，机械证明这套扩展到底有没有真实增量", "因为不用跑模型", "因为自评不能打小数"], ans: 1, exp: "没有客观 Eval 尺子，你就分不清一套复杂的 Skill 或工厂是真的提效还是在自嗨！" },
+
+      { id: "Q13", stage: 5, q: "全自动多 Agent 工厂里，为什么每个并行干活的 Worker 必须配独立 `Git Worktree` 和 `Mandate（不可变授权令）`？", opts: ["为了多占点硬盘", "Worktree 物理隔离防止多个 Agent 互相覆盖和污染 main，Mandate 锁死重试上限与权限边界防失控烧钱", "为了界面更好看", "不用隔离也能随便并行"], ans: 1, exp: "物理隔离 + 不可变授权令，是从“单对话框聊天”跃迁到“全自动多 Agent 工厂”的两大安全底座。" },
+      { id: "Q14", stage: 5, q: "全自动多 Agent 流水线里，为什么要在“贵模型独立评审”之前，先放一层“纯 Python 机器硬门禁”？", opts: ["因为 Python 比 AI 聪明", "机器硬门禁 0 幻觉、0 成本，能立刻短路打回黑话/类型报错/.env泄露，不浪费贵模型评审额度", "只是为了多一步流程", "机器门禁能替代所有产品审美"], ans: 1, exp: "先机器短路粗筛，再独立盲审精评，最后老板早间 15 分钟终审——这才是高性价比流水线！" },
+      { id: "Q15", stage: 5, q: "真正稳健的“全自动多 Agent 商业工厂”，老板每天最该盯住的是什么？", opts: ["逐行通读每个 Worker 写的几千行代码", "盯住 4 个结果仪表盘（漏检事故/打回轮次/耗时/审计轮次），只亲自拍板 15% 不可逆红灯事项", "把花钱和删库权限也全交给 AI 无人值守", "每天给工厂发明 5 个新架构名词"], ans: 1, exp: "总设计师不干搬砖活，也不当盲目甩手掌柜：85% 绿灯全自动，15% 红灯稳稳攥在自己手里！" }
+    ];
+
+    const QUICK_PROMPTS = [
+      { id: "p1", tag: "阶段 1 · 排查黑盒", title: "发版老页面 / 环境变量破案口令", text: "先别重写代码！帮我按顺序核查这三层：1. 环境变量是构建期还是运行期生效？2. 线上容器镜像和构建时间是不是最新？3. Nginx 指向目录和浏览器无痕窗口的真实返回内容。用大白话告诉我卡在哪一层。" },
+      { id: "p2", tag: "阶段 2 · 拒绝过度设计", title: "技术选型老板反问口令", text: "按我目前 50~500 家门店的实际规模，先给出最简单、最少中间件、单人最好维护的方案。如果你建议加 Redis/队列/微服务，请用真实指标说明不加它会在哪一步崩溃；举不出就砍掉。" },
+      { id: "p3", tag: "阶段 3 · UI 防带偏", title: "视觉改造三把锁口令", text: "开工前先锁死三把锁并复述给我确认：1. 影响范围铺到哪几端？2. 深度是只换颜色还是照参考图重做版式结构？3. 以哪张参考图/令牌为基准？确认后先只做 1 个核心页面渲染真截图给我看，满意再铺全端。" },
+      { id: "p4", tag: "阶段 4 · 止损熔断", title: "三轮熔断 + 先装日志眼睛", text: "先停手严禁改代码！不准加定时器和看门狗，也不准关 eslint 检查。1. 用大白话画当前真实执行流程；2. 标出哪些根因是真证据、哪些是猜的；3. 先只加 3 行带时间戳诊断日志，我跑一次把顺序发你再新开干净窗口治本。" },
+      { id: "p5", tag: "阶段 4 · 验货防私货", title: "不读代码也能严密验货 3 问", text: "请以只读审计官身份直接回答：1. 列出 git diff --stat 全部改动文件，有没有动需求外的全局配置或放宽检查规则？2. 用户输 0/负数、弱网连点两次、跨店越权分别会怎样？3. 明天上线最可能出事故的是哪一处？" },
+      { id: "p6", tag: "阶段 5 · 多 Agent 工厂", title: "派发多 Agent 工厂任务标准授权令", text: "本任务进入隔离流水线：1. 独立 Git Worktree + worker/<工单号> 分支，严禁触碰 main 和 .env*；2. 最大自动重试 3 次，超限立刻熔断报我；3. 必须先过确定性脚本/typecheck 硬门禁，再进全新上下文只读评审；4. 涉及花钱/删数据/对外发布一律进待拍板账本等我签字。" }
+    ];
+
+    // ==================== UTILITIES & MOTION ENGINE ====================
+    let activeTimers = [];
+    function clearTimers() { activeTimers.forEach(id => clearInterval(id)); activeTimers = []; }
+    function addInterval(fn, ms) { const id = setInterval(fn, ms); activeTimers.push(id); return id; }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function copyText(text, label = "已复制") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else fallbackCopy(text, label);
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(label); } catch (_) { showToast("请手动长按复制"); }
+      document.body.removeChild(ta);
+    }
+
+    const osReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function isMotionEnabled() {
+      const m = document.documentElement.dataset.motion;
+      if (m === "on") return true;
+      if (m === "off") return false;
+      return !osReducedMotion();
+    }
+
+    function setMotionPref(pref) {
+      if (pref === "system") {
+        delete document.documentElement.dataset.motion;
+        try { localStorage.removeItem(MOTION_KEY); } catch (_) {}
+      } else {
+        document.documentElement.dataset.motion = pref;
+        try { localStorage.setItem(MOTION_KEY, pref); } catch (_) {}
+      }
+      syncMotionUI();
+    }
+
+    function syncMotionUI() {
+      const on = isMotionEnabled();
+      const pref = document.documentElement.dataset.motion || "system";
+      const banner = document.getElementById("os-motion-banner");
+      banner.classList.toggle("show", osReducedMotion() && pref === "system");
+
+      const dBtn = document.getElementById("btn-motion-desk");
+      const mBtn = document.getElementById("btn-motion-mob");
+      dBtn.textContent = on ? "✨ 已开启" : "⏸ 已暂停";
+      mBtn.textContent = on ? "✨ 动效开" : "⏸ 动效关";
+
+      document.querySelectorAll("#motion-seg .seg-btn").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.mpref === pref));
+      });
+    }
+
+    function burstConfetti() {
+      if (!isMotionEnabled()) return;
+      const canvas = document.getElementById("fx-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ["#C95628", "#F28252", "#15803D", "#34D399", "#FBBF24", "#60A5FA"];
+      const parts = Array.from({ length: 48 }, () => ({
+        x: canvas.width * (.28 + Math.random() * .44), y: canvas.height * .46,
+        vx: (Math.random() - .5) * 10, vy: -Math.random() * 9.5 - 3,
+        s: 5 + Math.random() * 4.5, r: Math.random() * 6, vr: (Math.random() - .5) * .25,
+        c: colors[Math.floor(Math.random() * colors.length)], life: 56 + Math.random() * 20
+      }));
+      let f = 0;
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of parts) {
+          if (p.life <= 0) continue;
+          alive = true; p.x += p.vx; p.y += p.vy; p.vy += .34; p.r += p.vr; p.life--;
+          ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 22));
+          ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+          ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .65); ctx.restore();
+        }
+        if (alive && ++f < 100) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function getStreak() {
+      let s = 0; const start = state.checkins[todayStr(0)] ? 0 : -1;
+      for (let i = start; i > -365; i--) { if (state.checkins[todayStr(i)]) s++; else break; }
+      return s;
+    }
+
+    function recordActivity(silent = false) {
+      const t = todayStr(0); const first = !state.checkins[t];
+      state.checkins[t] = (state.checkins[t] || 0) + 1;
+      save();
+      if (!silent && first) { burstConfetti(); showToast(`🔥 今日打卡成功！连卡 ${getStreak()} 天`); }
+    }
+
+    function computeRank() {
+      const n = state.doneMods.length;
+      if (n >= 15) return "Lv.5 全自动工厂总设计师";
+      if (n >= 11) return "Lv.4 多 Agent 编排师";
+      if (n >= 7) return "Lv.3 架构与审美把关人";
+      if (n >= 3) return "Lv.2 底层透明化探索者";
+      return "Lv.1 起航 · 打破黑盒";
+    }
+
+    function buildRadarSVG() {
+      const cx = 150, cy = 150, rMax = 94;
+      const baseVals = RADAR_DIMS.map(d => d.base);
+      const nowVals = RADAR_DIMS.map(d => {
+        if (!d.stage) return d.base;
+        const stMods = MODULES.filter(m => m.stage === d.stage);
+        const modDone = stMods.filter(m => state.doneMods.includes(m.id)).length;
+        const stQs = QUIZZES.filter(q => q.stage === d.stage);
+        const qDone = stQs.filter(q => state.quizAnswers[q.id]?.ok).length;
+        const stBs = BOSS_CASES.filter(b => b.stage === d.stage);
+        const bDone = stBs.filter(b => state.bossSolved[b.id]?.ok).length;
+        const gain = (modDone / stMods.length) * 1.8 + (qDone / stQs.length) * 1.1 + (bDone / stBs.length) * 0.9;
+        return Math.min(5, +(d.base + gain).toFixed(1));
+      });
+      const pt = (i, v) => {
+        const a = (Math.PI * 2 * i) / RADAR_DIMS.length - Math.PI / 2;
+        return [cx + Math.cos(a) * (v / 5) * rMax, cy + Math.sin(a) * (v / 5) * rMax];
+      };
+      const poly = arr => arr.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(",")).join(" ");
+      const rings = [1, 2, 3, 4, 5].map(lv => `<polygon points="${RADAR_DIMS.map((_, i) => pt(i, lv).map(n => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join("");
+      const axes = RADAR_DIMS.map((d, i) => {
+        const [x2, y2] = pt(i, 5), [lx, ly] = pt(i, 6.05);
+        return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>
+                <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--muted)" font-size="11.5" font-weight="800">${d.label}</text>`;
+      }).join("");
+      const dots = nowVals.map((v, i) => { const [x, y] = pt(i, v); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/>`; }).join("");
+      return `
+        <svg class="radar-svg" viewBox="0 0 300 300" role="img" aria-label="六维底层能力成长雷达图">
+          ${rings}${axes}
+          <polygon points="${poly(baseVals)}" fill="var(--info-soft)" stroke="var(--info)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon class="radar-now" points="${poly(nowVals)}" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="2.4"/>
+          ${dots}
+        </svg>
+        <div style="display:flex;justify-content:center;gap:12px;font-size:12px;color:var(--muted);margin-top:4px">
+          <span><b style="color:var(--info)">---</b> 初始基线</span>
+          <span><b style="color:var(--brand)">━━</b> 当前实力</span>
+        </div>`;
+    }
+
+    function syncChrome() {
+      const mDone = state.doneMods.length;
+      const bDone = Object.values(state.bossSolved).filter(x => x.ok).length;
+      const qDone = Object.values(state.quizAnswers).filter(x => x.ok).length;
+      const pct = Math.round(((mDone / 15) * 0.5 + (bDone / 10) * 0.25 + (qDone / 15) * 0.25) * 100);
+      const streak = getStreak();
+
+      document.getElementById("badge-home").textContent = `${pct}%`;
+      document.getElementById("badge-map").textContent = `${mDone}/15`;
+      document.getElementById("badge-boss").textContent = `${bDone}/10`;
+      document.getElementById("badge-quiz").textContent = `${qDone}/15`;
+      document.getElementById("badge-streak").textContent = `${streak}天`;
+      document.getElementById("mob-rank").textContent = `${computeRank()} · 🔥${streak}天`;
+      document.getElementById("btn-checkin-desk").textContent = state.checkins[todayStr(0)] ? "✅ 今日已打卡" : "🔥 今日打卡 +1";
+
+      document.querySelectorAll("#desktop-nav [data-view], #mobile-nav [data-view]").forEach(b => {
+        const cur = b.dataset.view === state.view || (state.view === "mod" && b.dataset.view === "map");
+        if (cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
+      syncMotionUI();
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigate(nextView, modId = null) {
+      clearTimers();
+      const apply = () => {
+        state.view = nextView;
+        if (modId) state.activeMod = modId;
+        save();
+        renderStage();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+      const focusH = () => { const h = document.querySelector("#app-stage .view-title"); if (h) h.focus({ preventScroll: true }); };
+      if (!document.startViewTransition || !isMotionEnabled()) { apply(); focusH(); }
+      else { document.startViewTransition(apply).finished.finally(focusH); }
+    }
+
+    // ==================== VIEWS ====================
+    function renderHome() {
+      const nextMod = MODULES.find(m => !state.doneMods.includes(m.id)) || MODULES[0];
+      const bDone = Object.values(state.bossSolved).filter(x => x.ok).length;
+      const qDone = Object.values(state.quizAnswers).filter(x => x.ok).length;
+      return `
+        <div class="view-head reveal">
+          <div>
+            <h1 class="view-title" tabindex="-1">全自动多 Agent 工厂总设计师学院</h1>
+            <p class="view-sub">${computeRank()} · 不枯燥、不读晦涩代码，用会动的图解和真实拍板把底层全打通</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-go-mod="${nextMod.id}">▶ 继续 ${nextMod.code} · ${nextMod.title}</button>
+        </div>
+
+        <section class="hero reveal d1">
+          <div class="hero-grid">
+            <div>
+              <span class="pill brand">五阶段长期实战路线</span>
+              <h2 style="margin:9px 0 6px;font-size:19.5px;line-height:1.35">当你亲眼看懂这 5 层底层原理，你就敢稳稳放手驾驭全自动多 Agent 工厂</h2>
+              <div class="hook-quote">
+                现在只要把「软件运行 → 工程拍板 → 审美翻译 → 流程原理 → 多 Agent 隔离」串成脑子里会动的地图。
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" class="btn btn-primary btn-sm" data-go-mod="${nextMod.id}">玩转下一课 ${nextMod.code}</button>
+                <button type="button" class="btn btn-sm" data-nav="boss">👔 玩老板拍板模拟 (${bDone}/10)</button>
+                <button type="button" class="btn btn-sm" data-go-quiz="daily">⚡ 今日 3 题闪电刷</button>
+              </div>
+            </div>
+            <div>${buildRadarSVG()}</div>
+          </div>
+        </section>
+
+        <div class="grid-3 reveal d2" style="margin-bottom:15px">
+          <div class="card" style="margin:0;padding:14px">
+            <div style="font-size:12px;color:var(--muted);font-weight:700">五阶段动画课</div>
+            <div style="font-size:23px;font-weight:900;color:var(--brand)">${state.doneMods.length}<small style="font-size:13px;color:var(--muted)"> / 15 课</small></div>
+          </div>
+          <div class="card" style="margin:0;padding:14px">
+            <div style="font-size:12px;color:var(--muted);font-weight:700">老板拍板胜率</div>
+            <div style="font-size:23px;font-weight:900;color:var(--ok)">${bDone}<small style="font-size:13px;color:var(--muted)"> / 10 案</small></div>
+          </div>
+          <div class="card" style="margin:0;padding:14px">
+            <div style="font-size:12px;color:var(--muted);font-weight:700">巩固题库 & 连卡</div>
+            <div style="font-size:23px;font-weight:900">${qDone}/15 <small style="font-size:13px;color:var(--brand)">🔥${getStreak()}天</small></div>
+          </div>
+        </div>
+
+        <div class="card reveal d3">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <h2 style="margin:0;font-size:16.5px">🗺️ 你的五阶段升级打怪路线</h2>
+            <button type="button" class="btn btn-sm" data-nav="map">展开全部 15 个动画课 →</button>
+          </div>
+          ${STAGES.map(st => {
+            const mods = MODULES.filter(m => m.stage === st.id);
+            const cnt = mods.filter(m => state.doneMods.includes(m.id)).length;
+            return `
+              <div class="card-soft" style="margin-bottom:9px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <strong style="font-size:14.5px">${st.title}</strong>
+                  <span class="pill ${cnt === 3 ? "ok" : "brand"}">${cnt}/3 通关</span>
+                </div>
+                <div style="font-size:13px;color:var(--muted);margin:4px 0 8px">${st.sub}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  ${mods.map(m => `<button type="button" class="chip-btn ${state.doneMods.includes(m.id) ? "on ok-c" : ""}" data-go-mod="${m.id}">${state.doneMods.includes(m.id) ? "✓ " : ""}${m.code} ${m.title}</button>`).join("")}
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderMapView() {
+      return `
+        <div class="view-head reveal">
+          <div>
+            <h1 class="view-title" tabindex="-1">五阶段升级地图（15 个专属互动动画课）</h1>
+            <p class="view-sub">每课都有真实项目解剖 + 亲手可拨动的动画沙盘，告别枯燥看长文</p>
+          </div>
+        </div>
+        ${STAGES.map((st, si) => {
+          const mods = MODULES.filter(m => m.stage === st.id);
+          const cnt = mods.filter(m => state.doneMods.includes(m.id)).length;
+          return `
+            <section class="stage-block reveal d${Math.min(si + 1, 3)}">
+              <div class="stage-head">
+                <div>
+                  <span class="pill brand">${st.tag}</span>
+                  <h2 style="margin:6px 0 2px;font-size:17.5px">${st.title}</h2>
+                  <div style="font-size:13px;color:var(--muted)">${st.sub}</div>
+                </div>
+                <span class="pill ${cnt === 3 ? "ok" : ""}">${cnt} / 3 完成</span>
+              </div>
+              <div class="stage-modules">
+                ${mods.map(m => {
+                  const done = state.doneMods.includes(m.id);
+                  return `
+                    <button type="button" class="mod-card ${done ? "done" : ""}" data-go-mod="${m.id}">
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span class="pill ${done ? "ok" : "brand"}">${done ? "✓ 已通关" : "课 " + m.code}</span>
+                        <span style="font-size:12px;color:var(--muted)">互动动画 →</span>
+                      </div>
+                      <div style="font-weight:800;font-size:14.5px;margin-top:4px">${m.title}</div>
+                      <div style="font-size:12.5px;color:var(--muted);line-height:1.5">${m.why}</div>
+                    </button>`;
+                }).join("")}
+              </div>
+            </section>`;
+        }).join("")}
+      `;
+    }
+
+    // ==================== 15 UNIQUE VISUAL PLAYGROUNDS ====================
+    function renderPlaygroundHTML(sim) {
+      if (sim === "M1-1") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🚀 互动动画：点一下「充值 500 元」，追踪数据包闯 6 关</strong>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn btn-primary btn-sm" id="m11-fire">▶ 发射充值请求</button>
+              <button type="button" class="btn btn-sm" id="m11-break">💥 模拟数据库故障</button>
+            </div>
+          </div>
+          <div class="flow-nodes" id="m11-nodes">
+            <div class="flow-node" data-step="0"><b>1. 手机小程序</b><div style="font-size:12px;color:var(--muted)">发出 500元 请求</div></div>
+            <div class="flow-node" data-step="1"><b>2. DNS 通讯录</b><div style="font-size:12px;color:var(--muted)">翻译域名找 IP</div></div>
+            <div class="flow-node" data-step="2"><b>3. Nginx 门卫</b><div style="font-size:12px;color:var(--muted)">验 HTTPS 并分流</div></div>
+            <div class="flow-node" data-step="3"><b>4. 后端 API 会计</b><div style="font-size:12px;color:var(--muted)">校验权限算整数分</div></div>
+            <div class="flow-node" data-step="4"><b>5. PostgreSQL 账本</b><div style="font-size:12px;color:var(--muted)">事务落盘写余额</div></div>
+            <div class="flow-node" data-step="5"><b>6. 微信秒通知</b><div style="font-size:12px;color:var(--muted)">顾客手机收到明细</div></div>
+          </div>
+          <div id="m11-log" class="card-soft" style="margin:0;font-size:13.5px">点击「▶ 发射充值请求」，或点任意卡片看“这一关坏了用户会看到啥”。</div>
+        </div>`;
+
+      if (sim === "M1-2") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🔍 三案卷破案台（实战高频 3 个真实闷亏）</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="chip-btn on" data-m12-tab="env">案卷1：环境变量不生效</button>
+              <button type="button" class="chip-btn" data-m12-tab="cache">案卷2：线上仍是老款</button>
+              <button type="button" class="chip-btn" data-m12-tab="step">案卷3：6kg报错5.7/6.2</button>
+            </div>
+          </div>
+          <div id="m12-body"></div>
+        </div>`;
+
+      if (sim === "M1-3") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>📦 集装箱（Docker）发版与 3 秒原子回滚演练</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="m13-deploy">▶ 发版 v1.1</button>
+              <button type="button" class="btn btn-bad btn-sm" id="m13-crash">💥 模拟新版炸了</button>
+              <button type="button" class="btn btn-ok btn-sm" id="m13-rollback">↩️ 3秒原子回滚</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card-soft" id="m13-old" style="margin:0;border:2px solid var(--ok)">
+              <span class="pill ok">运行中 · 正在接流量</span>
+              <h3 style="margin:8px 0 4px">旧盒子 v1.0（稳定）</h3>
+              <div style="font-size:13px;color:var(--muted)">内置：Node + 依赖 + 示例门店系统代码</div>
+            </div>
+            <div class="card-soft" id="m13-new" style="margin:0;opacity:.6">
+              <span class="pill">待构建</span>
+              <h3 style="margin:8px 0 4px">新盒子 v1.1</h3>
+              <div style="font-size:13px;color:var(--muted)">内置：新代码（独立隔离，不覆盖旧盒子）</div>
+            </div>
+          </div>
+          <div id="m13-msg" class="callout brand" style="margin-bottom:0">先点「▶ 发版 v1.1」，再故意点「💥 模拟新版炸了」体验为什么好部署流水线绝不怕发版！</div>
+        </div>`;
+
+      if (sim === "M2-1") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>💰 账务精度实验 + 零损数据库迁移动画</strong>
+            <button type="button" class="btn btn-primary btn-sm" id="m21-calc">▶ 算一遍 0.1元 + 0.2元</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px">
+            <div class="card-soft" style="margin:0" id="m21-float"><b>❌ 小数“元”直接算</b><div style="font-size:13px;color:var(--muted);margin-top:4px">点上方按钮看电脑真实结果</div></div>
+            <div class="card-soft" style="margin:0" id="m21-int"><b>✅ 整数“分”算账</b><div style="font-size:13px;color:var(--muted);margin-top:4px">示例门店系统强制规矩</div></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <button type="button" class="chip-btn on bad-c" data-m21-mig="bad">❌ 硬删旧列（危险）</button>
+            <button type="button" class="chip-btn" data-m21-mig="good">✅ 三步零损迁移（安全）</button>
+          </div>
+          <div id="m21-mig-box" class="card-soft" style="margin:0;font-size:13.5px"></div>
+        </div>`;
+
+      if (sim === "M2-2") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>⚡ 亲手测试：弱网狂点「扣款 88 元」3 下！</strong>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn btn-primary btn-sm" id="m22-spam">👆 模拟弱网狂点 3 下！</button>
+              <button type="button" class="btn btn-sm" id="m22-reset">重置余额</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card-soft" id="m22-left" style="margin:0">
+              <span class="pill bad">❌ 无幂等键（裸奔）</span>
+              <div style="font-size:22px;font-weight:900;margin:8px 0">余额：<span id="m22-b1">500</span> 元</div>
+              <div id="m22-l1" style="font-size:12.5px;color:var(--muted)">等待点击...</div>
+            </div>
+            <div class="card-soft" id="m22-right" style="margin:0">
+              <span class="pill ok">✅ 有幂等键（防重扣保险丝）</span>
+              <div style="font-size:22px;font-weight:900;margin:8px 0">余额：<span id="m22-b2">500</span> 元</div>
+              <div id="m22-l2" style="font-size:12.5px;color:var(--muted)">等待点击...</div>
+            </div>
+          </div>
+        </div>`;
+
+      if (sim === "M2-3") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>⚖️ 老板技术选型天平：拖动你的真实门店规模</strong>
+            <span class="pill brand" id="m23-scale-label">当前：50 家宠物店</span>
+          </div>
+          <input type="range" id="m23-slider" min="1" max="3" step="1" value="1">
+          <div class="grid-2" style="margin-top:8px">
+            <div class="card-soft" style="margin:0" id="m23-rec"></div>
+            <div class="card-soft" style="margin:0" id="m23-trap"></div>
+          </div>
+        </div>`;
+
+      if (sim === "M3-1") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🎨 实时视觉解剖仪：拨动 4 个开关，亲眼看 30 分变 92 分！</strong>
+            <span class="pill bad" id="m31-score">当前审美分：30 分（AI 默认模板）</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px" id="m31-toggles">
+            <button type="button" class="chip-btn" data-m31="clean-color">① 砍掉紫粉渐变，用克制色盘</button>
+            <button type="button" class="chip-btn" data-m31="good-space">② 拉开留白呼吸感</button>
+            <button type="button" class="chip-btn" data-m31="good-type">③ 建立大标题字号阶梯</button>
+            <button type="button" class="chip-btn" data-m31="focus-cta">④ 全屏只聚焦 1 个主行动按钮</button>
+          </div>
+          <div class="mock-site" id="m31-preview">
+            <div style="font-size:11.5px;opacity:.75;margin-bottom:4px">示例门店系统 · 社区宠物门店系统</div>
+            <div class="mock-h">系统不碰会员储值钱，开单扣余额微信秒通知</div>
+            <div style="font-size:13px;opacity:.82">告别手写本熬夜对账，演示店无需留电话直接进后台试。</div>
+            <div class="mock-btns">
+              <span class="mock-btn pri">立刻进演示店试用</span>
+              <span class="mock-btn sec">查看架构介绍</span>
+              <span class="mock-btn sec">联系客服</span>
+              <span class="mock-btn sec">下载白皮书</span>
+            </div>
+          </div>
+        </div>`;
+
+      if (sim === "M3-2") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🔒 视觉防带偏三把锁（防“重做版式”被误解成“换皮肤”）</strong>
+            <span class="pill bad" id="m32-drift">AI 跑偏概率：85%</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px" id="m32-locks">
+            <button type="button" class="chip-btn" data-m32="scope">🔓 锁1：写死铺到哪几端（官网+后台+小程序全盘）</button>
+            <button type="button" class="chip-btn" data-m32="depth">🔓 锁2：写死是“重做版式结构”不是“只换蓝皮肤”</button>
+            <button type="button" class="chip-btn" data-m32="shot">🔓 锁3：先改 1 页渲染真截图过目，再铺全端</button>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="m32-bar" style="transform:scaleX(.85);background:var(--bad)"></div></div>
+          <div id="m32-out" class="card-soft" style="margin:8px 0 0;font-size:13.5px"></div>
+        </div>`;
+
+      if (sim === "M3-3") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>✨ 动效手感现场对比板（亲手点三个按钮体会差距）</strong>
+            <span class="pill brand">180~260ms 是黄金区间</span>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="card-soft" id="m33-b1" style="margin:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink)">
+              <b>😐 0ms 死板僵硬</b>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px">点完生硬瞬变，毫无触觉反馈</div>
+            </button>
+            <button type="button" class="card-soft" id="m33-b2" style="margin:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink)">
+              <b>😵 1.2s 花哨拖沓</b>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px">转圈弹跳太慢，看三次就烦</div>
+            </button>
+            <button type="button" class="card-soft" id="m33-b3" style="margin:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink);border-color:var(--ok)">
+              <b>💎 220ms 物理微弹簧</b>
+              <div style="font-size:12.5px;color:var(--muted);margin-top:4px">干脆利落、只动 transform/opacity</div>
+            </button>
+          </div>
+          <div id="m33-stage" class="card-soft" style="margin:12px 0 0;text-align:center;font-weight:700">点上面任意一张卡片体验手感！</div>
+        </div>`;
+
+      if (sim === "M4-1") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🗂️ 上下文办公桌漂移水槽（实测长对话不清理有多伤）</strong>
+            <span class="pill ok" id="m41-iq">AI 专注清晰度：96%</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            <button type="button" class="btn btn-sm" id="m41-add-err">+ 贴 1 轮旧报错</button>
+            <button type="button" class="btn btn-sm" id="m41-add-short">+ 发“全部去做”</button>
+            <button type="button" class="btn btn-sm" id="m41-add-mcp">+ 堆 10 个闲置工具</button>
+            <button type="button" class="btn btn-ok btn-sm" id="m41-clear">🧹 留15行交接单 + /clear</button>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="m41-bar" style="transform:scaleX(.12);background:var(--ok)"></div></div>
+          <div id="m41-msg" class="card-soft" style="margin:8px 0 0;font-size:13.5px">当前办公桌清爽，AI 对你的核心意图理解极准！试着连点上面三个“+”按钮看它如何变笨。</div>
+        </div>`;
+
+      if (sim === "M4-2") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🏗️ 实景解剖：经典双层研发插件 <code>dual-layer-workflow</code></strong>
+            <button type="button" class="btn btn-primary btn-sm" id="m42-play">▶ 演示一次完整流转</button>
+          </div>
+          <div class="flow-nodes" id="m42-nodes">
+            <div class="flow-node" data-w="0"><b>1. /req 需求层</b><div style="font-size:12px;color:var(--muted)">问清想法写进 PRD</div></div>
+            <div class="flow-node" data-w="1"><b>2. 施工交接词</b><div style="font-size:12px;color:var(--muted)">两层唯一文档接口</div></div>
+            <div class="flow-node" data-w="2"><b>3. /build 施工层</b><div style="font-size:12px;color:var(--muted)">按波次稳步写代码</div></div>
+            <div class="flow-node" data-w="3"><b>4. SessionStart 钩子</b><div style="font-size:12px;color:var(--muted)">重启自动读 state.md</div></div>
+            <div class="flow-node" data-w="4"><b>5. 八镜头只读深审</b><div style="font-size:12px;color:var(--muted)">前后指纹防偷改</div></div>
+            <div class="flow-node" data-w="5"><b>6. 上线闸门</b><div style="font-size:12px;color:var(--muted)">有高危未清直接拒</div></div>
+          </div>
+          <div id="m42-info" class="card-soft" style="margin:0;font-size:13.5px">点「▶ 演示一次完整流转」或点击任意 1 块积木，用 2 句大白话彻底看懂你自己的超级插件！</div>
+        </div>`;
+
+      if (sim === "M4-3") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>📊 对比评测（Eval）实验室：戳穿 AI “商业互吹”</strong>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="chip-btn on bad-c" data-m43="self">❌ 同窗口自评</button>
+              <button type="button" class="chip-btn" data-m43="eval">✅ 标准 D3 对比 Eval 实验</button>
+            </div>
+          </div>
+          <div id="m43-body"></div>
+        </div>`;
+
+      if (sim === "M5-1") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>🏭 4 轨道多 Agent 工厂动态沙盘（终极核心！）</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-bad btn-sm" id="m51-naked">💥 无保护裸跑 4 Agent</button>
+              <button type="button" class="btn btn-ok btn-sm" id="m51-safe">🛡️ 启动 Worktree + Mandate 隔离工厂</button>
+            </div>
+          </div>
+          <div class="lane-grid" id="m51-lanes">
+            <div class="lane-box" id="lane-0"><b>Worker 1 · 引流测算器</b><div style="font-size:12px;color:var(--muted)" id="ltxt-0">待命</div><div class="lane-track"><div class="lane-bar" id="lbar-0" style="transform:scaleX(.05);background:var(--info)"></div></div></div>
+            <div class="lane-box" id="lane-1"><b>Worker 2 · 竞品对比页</b><div style="font-size:12px;color:var(--muted)" id="ltxt-1">待命</div><div class="lane-track"><div class="lane-bar" id="lbar-1" style="transform:scaleX(.05);background:var(--info)"></div></div></div>
+            <div class="lane-box" id="lane-2"><b>Worker 3 · 抖音小红书包</b><div style="font-size:12px;color:var(--muted)" id="ltxt-2">待命</div><div class="lane-track"><div class="lane-bar" id="lbar-2" style="transform:scaleX(.05);background:var(--info)"></div></div></div>
+            <div class="lane-box" id="lane-3"><b>Worker 4 · 行情数据抓取</b><div style="font-size:12px;color:var(--muted)" id="ltxt-3">待命</div><div class="lane-track"><div class="lane-bar" id="lbar-3" style="transform:scaleX(.05);background:var(--info)"></div></div></div>
+          </div>
+          <div id="m51-summary" class="callout brand" style="margin-bottom:0">先点红色按钮看 4 个 Agent 不做隔离怎么撞车烧钱，再点绿色按钮看真正稳健的多 Agent 工厂怎么丝滑运转！</div>
+        </div>`;
+
+      if (sim === "M5-2") {
+        const items = [
+          { id: "t1", name: "写 3 篇示例门店系统 SEO 对比草稿并跑禁词脚本", ans: "green", exp: "纯文本初稿 + 机器检查，完全可逆，放绿灯全自动！" },
+          { id: "t2", name: "把隔离分支通过测试的新功能正式合并并发布线上", ans: "yellow", exp: "影响真实用户，夜间备好 95%，早间 15 分钟由你签字放行（黄灯）。" },
+          { id: "t3", name: "自动清理线上数据库里 200 条疑似过期会员记录", ans: "red", exp: "删真客户数据不可逆！死守红灯，绝不允许全自动执行。" },
+          { id: "t4", name: "自动调整示例门店系统年费从 365 元涨价到 499 元并挂官网", ans: "red", exp: "定价和品牌承诺属于商业不可逆红灯，必须老板亲定。" },
+          { id: "t5", name: "夜间自动跑全仓 8 镜头只读安全深审并出报告", ans: "green", exp: "只读不改文件，零破坏风险，极适合夜间全自动！" },
+          { id: "t6", name: "给小红书/抖音账号自动登录点发送发布推广", ans: "yellow", exp: "对外发声有封号与口碑风险，工厂出完物料包（含草稿），发布永远由你亲点确认。" }
+        ];
+        return `
+          <div class="lab-stage">
+            <div class="lab-bar">
+              <strong>🚦 人机分诊台：亲手给 6 个真实工厂任务贴红黄绿灯</strong>
+              <span class="pill brand">🟢全自动 · 🟡备好人签 · 🔴严禁自动</span>
+            </div>
+            ${items.map(it => {
+              const p = state.triageAns[it.id];
+              const ok = p === it.ans;
+              return `
+                <div class="card-soft" style="margin-bottom:8px">
+                  <div style="font-weight:700;font-size:13.5px;margin-bottom:7px">${it.name}</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                    <button type="button" class="chip-btn ${p === "green" ? "on ok-c" : ""}" data-tri="${it.id}" data-v="green">🟢 全自动</button>
+                    <button type="button" class="chip-btn ${p === "yellow" ? "on warn-c" : ""}" data-tri="${it.id}" data-v="yellow">🟡 跑完人签</button>
+                    <button type="button" class="chip-btn ${p === "red" ? "on bad-c" : ""}" data-tri="${it.id}" data-v="red">🔴 严禁自动</button>
+                    ${p ? `<span class="pill ${ok ? "ok" : "bad"}">${ok ? "✓ 分诊准确" : "应选 " + (it.ans === "green" ? "🟢" : it.ans === "yellow" ? "🟡" : "🔴")}</span>` : ""}
+                  </div>
+                  ${p ? `<div style="font-size:12.5px;color:var(--muted);margin-top:6px">${it.exp}</div>` : ""}
+                </div>`;
+            }).join("")}
+          </div>`;
+      }
+
+      if (sim === "M5-3") return `
+        <div class="lab-stage">
+          <div class="lab-bar">
+            <strong>👑 总设计师仪表盘：跑通你的多项目商业工厂闭环</strong>
+            <button type="button" class="btn btn-primary btn-sm" id="m53-run">▶ 启动今日 15 分钟收菜闭环</button>
+          </div>
+          <div class="flow-nodes" id="m53-nodes">
+            <div class="flow-node" data-f="0"><b>1. 老板丢目标</b><div style="font-size:12px;color:var(--muted)">锁清范围+红线</div></div>
+            <div class="flow-node" data-f="1"><b>2. 自动签 Mandate</b><div style="font-size:12px;color:var(--muted)">限3次重试+隔离目录</div></div>
+            <div class="flow-node" data-f="2"><b>3. 多 Worker 夜间施工</b><div style="font-size:12px;color:var(--muted)">示例门店系统/SEO/宣传并行</div></div>
+            <div class="flow-node" data-f="3"><b>4. 机器硬门禁短路</b><div style="font-size:12px;color:var(--muted)">0幻觉先筛错</div></div>
+            <div class="flow-node" data-f="4"><b>5. 隔离盲审打分</b><div style="font-size:12px;color:var(--muted)">只看成品带行号证据</div></div>
+            <div class="flow-node" data-f="5"><b>6. 老板 15 分钟收菜</b><div style="font-size:12px;color:var(--muted)">签字合并+回流规则</div></div>
+          </div>
+          <div id="m53-msg" class="callout ok" style="margin-bottom:0">当你把 1~5 阶段全打通，这套多 Agent 工厂的每一个齿轮你都亲眼看过、亲手验过——现在你真的敢放心放大它去赚钱了！</div>
+        </div>`;
+
+      return "";
+    }
+
+    function renderModuleDetail() {
+      const idx = MODULES.findIndex(m => m.id === state.activeMod);
+      const m = MODULES[idx] || MODULES[0];
+      const st = STAGES.find(s => s.id === m.stage);
+      const prev = MODULES[idx - 1], next = MODULES[idx + 1];
+      const done = state.doneMods.includes(m.id);
+
+      return `
+        <div class="reveal" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="btn btn-sm btn-ghost" data-nav="map">← 返回五阶段地图</button>
+          <div style="display:flex;gap:6px">
+            <span class="pill brand">${st.title.split("·")[0].trim()} · 课 ${m.code}</span>
+            <span class="pill ${done ? "ok" : ""}">${done ? "✓ 已通关" : "进行中"}</span>
+          </div>
+        </div>
+
+        <article class="card reveal d1">
+          <h1 class="view-title" tabindex="-1" style="margin-bottom:8px">${m.code} · ${m.title}</h1>
+          <div class="callout brand"><strong>🎯 这课跟你啥关系：</strong>${m.why}</div>
+
+          ${renderPlaygroundHTML(m.sim)}
+
+          <h2 style="font-size:16.5px;margin:16px 0 9px">💡 玩完记住这 3 句大白话就行</h2>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${m.points.map((pt, pi) => `<div class="card-soft" style="margin:0;font-size:14.5px"><strong style="color:var(--brand)">${pi + 1}.</strong> ${pt}</div>`).join("")}
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn ${done ? "btn-ok" : "btn-primary"}" id="btn-mod-done" data-mid="${m.id}">
+                ${done ? "✅ 本课已掌握" : "🏁 懂了！点亮本课并打卡"}
+              </button>
+              <button type="button" class="btn btn-sm" data-nav="boss">👔 去玩老板拍板模拟</button>
+            </div>
+            <div style="display:flex;gap:6px">
+              ${prev ? `<button type="button" class="btn btn-sm" data-go-mod="${prev.id}">← ${prev.code}</button>` : ""}
+              ${next ? `<button type="button" class="btn btn-sm btn-primary" data-go-mod="${next.id}">下一课 ${next.code} →</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ==================== BOSS SIMULATOR VIEW ====================
+    let bossIdx = 0;
+    function renderBossView() {
+      const c = BOSS_CASES[bossIdx] || BOSS_CASES[0];
+      const ans = state.bossSolved[c.id];
+      const letters = ["A", "B", "C"];
+      return `
+        <div class="view-head reveal">
+          <div>
+            <h1 class="view-title" tabindex="-1">👔 老板拍板模拟器（10 份真实案卷）</h1>
+            <p class="view-sub">专门练你面对 AI 提案时一眼听出隐形坑、做出总设计师级拍板，并送你一句可直接复制的反问话术</p>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px" class="reveal d1">
+          ${BOSS_CASES.map((b, i) => {
+            const st = state.bossSolved[b.id];
+            const cls = i === bossIdx ? "on" : st?.ok ? "on ok-c" : st ? "on bad-c" : "";
+            return `<button type="button" class="chip-btn ${cls}" data-boss-i="${i}">案${i + 1}${st?.ok ? "✓" : ""}</button>`;
+          }).join("")}
+        </div>
+
+        <div class="card reveal d2">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <span class="pill brand">${c.tag} · 案卷 ${bossIdx + 1}/10</span>
+            <span class="pill ${ans?.ok ? "ok" : ""}">${ans?.ok ? "✓ 拍板通关" : "等你拍板"}</span>
+          </div>
+          <div class="callout warn" style="font-size:15px;font-weight:700">${c.scene}</div>
+
+          <div style="margin-top:12px">
+            ${c.opts.map((o, oi) => {
+              let cls = "quiz-option";
+              if (ans) {
+                if (o.ok) cls += " correct";
+                else if (oi === ans.picked) cls += " wrong";
+              }
+              return `
+                <button type="button" class="${cls}" data-boss-pick="${oi}">
+                  <span class="quiz-key">${letters[oi]}</span>
+                  <span>${o.t}</span>
+                </button>`;
+            }).join("")}
+          </div>
+
+          ${ans ? `
+            <div class="callout ${ans.ok ? "ok" : "bad"} reveal">
+              <strong>${ans.ok ? "🎯 漂亮！总设计师级拍板！" : "⚠️ 踩坑预警（看 30 天后发生了什么）："}</strong>
+              <div style="margin-top:5px">${c.opts[ans.picked].res}</div>
+            </div>
+            <div class="card-soft reveal">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong style="font-size:13.5px">💬 下次遇到直接复制这句发给 AI：</strong>
+                <button type="button" class="btn btn-sm btn-primary" id="btn-copy-boss-ask">📋 复制老板反问句</button>
+              </div>
+              <div class="prompt-text">${c.ask}</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px">
+              <button type="button" class="btn btn-primary" id="btn-boss-next">${bossIdx < BOSS_CASES.length - 1 ? "下一份案卷 →" : "回到第 1 份复盘"}</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    // ==================== QUIZ & MISTAKES VIEW ====================
+    let quizMode = "daily", quizPool = [], quizCur = 0, quizSession = {};
+    function loadQuizPool(mode) {
+      quizMode = mode; quizCur = 0; quizSession = {};
+      if (mode === "mistakes") quizPool = QUIZZES.filter(q => state.mistakes.includes(q.id));
+      else if (mode === "daily") {
+        quizPool = [...QUIZZES].sort((a, b) => {
+          const sa = state.mistakes.includes(a.id) ? 0 : state.quizAnswers[a.id]?.ok ? 2 : 1;
+          const sb = state.mistakes.includes(b.id) ? 0 : state.quizAnswers[b.id]?.ok ? 2 : 1;
+          return sa - sb || (Math.random() - .5);
+        }).slice(0, 3);
+      } else if (mode.startsWith("S")) {
+        const sn = Number(mode.slice(1));
+        quizPool = QUIZZES.filter(q => q.stage === sn);
+      } else quizPool = [...QUIZZES];
+    }
+
+    function renderQuizView() {
+      if (!quizPool.length && quizMode !== "mistakes") loadQuizPool(quizMode);
+      const q = quizPool[quizCur];
+      const picked = q ? quizSession[q.id] : undefined;
+      const letters = ["A", "B", "C", "D"];
+      return `
+        <div class="view-head reveal">
+          <div>
+            <h1 class="view-title" tabindex="-1">🎯 闪电刷题与自动错题本</h1>
+            <p class="view-sub">手机碎片时间每天刷 3 题，答错自动进错题营，刷懂才移出</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px" class="reveal d1">
+          <button type="button" class="chip-btn ${quizMode === "daily" ? "on" : ""}" data-qmode="daily">⚡ 今日 3 题</button>
+          <button type="button" class="chip-btn ${quizMode === "mistakes" ? "on bad-c" : ""}" data-qmode="mistakes">🩹 错题本 (${state.mistakes.length})</button>
+          <button type="button" class="chip-btn ${quizMode === "all" ? "on" : ""}" data-qmode="all">全部 15 题</button>
+          ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="chip-btn ${quizMode === "S" + n ? "on" : ""}" data-qmode="S${n}">阶段${n}</button>`).join("")}
+        </div>
+
+        ${!q ? `
+          <div class="card reveal d2" style="text-align:center;padding:30px 18px">
+            <div style="font-size:36px">🎉</div>
+            <h2 style="margin:8px 0 6px">${quizMode === "mistakes" ? "错题本已清空！" : "本轮刷题已完成！"}</h2>
+            <p style="color:var(--muted);margin:0 0 14px">记忆又加固了一层，去地图玩下一课动画或挑战老板拍板模拟吧。</p>
+            <button type="button" class="btn btn-primary" data-qmode="daily">⚡ 再刷 3 题</button>
+          </div>
+        ` : `
+          <div class="card reveal d2">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="pill brand">阶段 ${q.stage} · 第 ${quizCur + 1}/${quizPool.length} 题</span>
+              <span class="pill ${state.quizAnswers[q.id]?.ok ? "ok" : ""}">${state.quizAnswers[q.id]?.ok ? "已掌握 ✓" : "攻克中"}</span>
+            </div>
+            <div class="meter-track" style="height:8px;margin-bottom:14px"><div class="meter-fill" style="transform:scaleX(${(quizCur + 1) / quizPool.length});background:var(--brand)"></div></div>
+            <h2 style="margin:0 0 14px;font-size:16.5px;line-height:1.5">${q.q}</h2>
+            ${q.opts.map((opt, oi) => {
+              let cls = "quiz-option";
+              if (picked !== undefined) {
+                if (oi === q.ans) cls += " correct";
+                else if (oi === picked) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" data-qpick="${oi}" ${picked !== undefined ? "disabled" : ""}><span class="quiz-key">${letters[oi]}</span><span>${opt}</span></button>`;
+            }).join("")}
+            ${picked !== undefined ? `
+              <div class="callout ${picked === q.ans ? "ok" : "warn"} reveal">
+                <strong>${picked === q.ans ? "✅ 精准命中！" : "💡 记住这个底层原理（已入错题本）："}</strong>
+                <div style="margin-top:4px">${q.exp}</div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:10px">
+                <button type="button" class="btn btn-primary" id="btn-q-next">${quizCur + 1 < quizPool.length ? "下一题 →" : "🏁 完成本轮"}</button>
+              </div>
+            ` : ""}
+          </div>
+        `}
+      `;
+    }
+
+    // ==================== HABIT, PROMPTS & NOTES VIEW ====================
+    function renderHabitView() {
+      const days = [];
+      for (let i = -27; i <= 0; i++) {
+        const ds = todayStr(i);
+        days.push({ ds, d: Number(ds.slice(-2)), cnt: state.checkins[ds] || 0, today: i === 0 });
+      }
+      return `
+        <div class="view-head reveal">
+          <div>
+            <h1 class="view-title" tabindex="-1">🔥 长期打卡、实战口令与复盘本</h1>
+            <p class="view-sub">每天打开玩 1 个动画或刷 3 题就是胜利，随时复制口令直接拿去干活</p>
+          </div>
+          <button type="button" class="btn ${state.checkins[todayStr(0)] ? "btn-ok" : "btn-primary"}" id="btn-habit-checkin">
+            ${state.checkins[todayStr(0)] ? "✅ 今日已打卡" : "🔥 点我今日打卡"}
+          </button>
+        </div>
+
+        <div class="card reveal d1">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0;font-size:16px">📅 近 28 天坚持热力图</h2>
+            <span class="pill brand">连续 ${getStreak()} 天 · 累计 ${Object.keys(state.checkins).length} 天</span>
+          </div>
+          <div class="heatmap">
+            ${days.map(x => `<div class="heat-cell ${x.cnt >= 2 ? "lv2" : x.cnt === 1 ? "lv1" : ""} ${x.today ? "today" : ""}" title="${x.ds}：${x.cnt}次">${x.d}</div>`).join("")}
+          </div>
+        </div>
+
+        <div class="card reveal d2">
+          <h2 style="margin:0 0 11px;font-size:16px">🧰 6 条总设计师高频急救口令（干活一键复制）</h2>
+          ${QUICK_PROMPTS.map(p => `
+            <div class="card-soft" style="margin-bottom:9px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <div><span class="pill brand">${p.tag}</span> <strong style="font-size:14px">${p.title}</strong></div>
+                <button type="button" class="btn btn-sm btn-primary" data-copy-p="${p.id}">📋 复制</button>
+              </div>
+              <div class="prompt-text">${p.text}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="card reveal d3">
+          <h2 style="margin:0 0 9px;font-size:16px">📝 我的长期复盘日记</h2>
+          <textarea id="note-ta" rows="3" placeholder="记一句今天用 AI 搞懂的底层原理，或者遇到的新困惑（可一键复制发给教练加课）"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-note">💾 存进复盘本并打卡</button>
+            <button type="button" class="btn btn-sm" id="btn-coach-copy2">📋 复制战报发给 AI 教练</button>
+          </div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+            ${state.notes.map(n => `
+              <div class="card-soft" style="margin:0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                <div><div style="font-size:11.5px;color:var(--brand);font-weight:700">${n.date}</div><div style="font-size:14px;margin-top:2px">${n.text}</div></div>
+                <button type="button" class="btn btn-sm btn-ghost" data-del-n="${n.id}" aria-label="删除">✕</button>
+              </div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== BIND ALL 15 INTERACTIVE ANIMATORS ====================
+    function bindPlaygrounds() {
+      // M1-1 Request Flow
+      if (document.getElementById("m11-fire")) {
+        const nodes = [...document.querySelectorAll("#m11-nodes .flow-node")];
+        const log = document.getElementById("m11-log");
+        const desc = [
+          "1️⃣ 小程序端：把「会员ID + 50000分」打包成请求发出去（此时账还没真记上！）。",
+          "2️⃣ DNS 通讯录：帮手机查出 api.demo-shop.example.com 对应的服务器门牌号。",
+          "3️⃣ Nginx 门卫：验证 HTTPS 加密证书，把请求精准放行给后端 API（并挡掉非法 /ops 路径）。",
+          "4️⃣ 后端 API 会计：核对店主登录态和门店归属，开启数据库事务算清余额。",
+          "5️⃣ PostgreSQL 账本：把新余额和充值流水永久写入硬盘，这一下成功了钱才算真正入账！",
+          "6️⃣ 微信秒通知：后端立刻推消息给顾客微信，顾客秒收“充值 500 元”明细，全程完成！"
+        ];
+        const fails = [
+          "小程序坏了：界面白屏或按钮点不动，请求压根没发出去。",
+          "DNS 坏了：报错「找不到服务器地址」（常见于新子域名未完成 DNS 解析）。",
+          "Nginx 坏了：报错 502/504 网关错误，门卫联系不上屋里的后端。",
+          "后端 API 坏了：报错 500 内部错误，或 401/403 登录失效。",
+          "数据库坏了：写账失败直接回滚，绝不会出现“余额扣了流水没记”的半截账。",
+          "通知坏了：账已经记准了，但顾客微信没响——所以示例门店系统设计了服务号+订阅消息双通道兜底！"
+        ];
+        nodes.forEach((n, i) => n.addEventListener("click", () => {
+          nodes.forEach(x => x.classList.remove("active", "passed", "broken"));
+          n.classList.add("active");
+          log.innerHTML = `<b>${desc[i]}</b><div style="margin-top:4px;color:var(--bad)">如果这一关坏了：${fails[i]}</div>`;
+        }));
+        const runFlow = (breakAt = -1) => {
+          clearTimers();
+          nodes.forEach(x => x.classList.remove("active", "passed", "broken"));
+          let s = 0;
+          const step = () => {
+            if (s > 0 && s - 1 !== breakAt) { nodes[s - 1].classList.remove("active"); nodes[s - 1].classList.add("passed"); }
+            if (s === breakAt) {
+              nodes[s].classList.add("broken");
+              log.innerHTML = `<strong style="color:var(--bad)">🚨 第 ${s + 1} 关故障阻断！</strong> ${fails[s]}`;
+              clearTimers(); return;
+            }
+            if (s >= nodes.length) { clearTimers(); burstConfetti(); return; }
+            nodes[s].classList.add("active");
+            log.textContent = desc[s];
+            s++;
+          };
+          step();
+          addInterval(step, isMotionEnabled() ? 650 : 250);
+          recordActivity(true);
+        };
+        document.getElementById("m11-fire").addEventListener("click", () => runFlow(-1));
+        document.getElementById("m11-break").addEventListener("click", () => runFlow(4));
+      }
+
+      // M1-2 Three Mystery Cases
+      const m12Body = document.getElementById("m12-body");
+      if (m12Body) {
+        const renderCase = tab => {
+          document.querySelectorAll("[data-m12-tab]").forEach(b => b.classList.toggle("on", b.dataset.m12Tab === tab));
+          if (tab === "env") {
+            m12Body.innerHTML = `
+              <div class="card-soft" style="margin:0">
+                <b>案卷 1：为什么改了 <code>DEFAULT_STORE_ID</code> 重启后却不生效？</b>
+                <p style="margin:6px 0;font-size:13.5px">点下面按钮切换两种机制，一看就懂：</p>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                  <button type="button" class="btn btn-sm btn-bad" id="m12-e1">构建期写死（前端/小程序常见）</button>
+                  <button type="button" class="btn btn-sm btn-ok" id="m12-e2">运行期读取（后端常见）</button>
+                </div>
+                <div id="m12-eout" style="font-size:13.5px">像做月饼：<b>构建期变量</b>在烤月饼（build）那一刻就包进馅里了，出炉后你在外面改标签（改服务器 .env）馅不会变，必须重新打包烤一炉！</div>
+              </div>`;
+            document.getElementById("m12-e1").onclick = () => document.getElementById("m12-eout").innerHTML = "🥮 <b>构建期写死</b>：打包时把值直接替换进 JS 文件。只改配置+重启 = <b>无效</b>，必须重新执行 build！";
+            document.getElementById("m12-e2").onclick = () => document.getElementById("m12-eout").innerHTML = "🔌 <b>运行期读取</b>：程序每次启动时去读当前环境变量（如后端 API）。改完 .env 重启容器立刻生效！";
+          } else if (tab === "cache") {
+            m12Body.innerHTML = `
+              <div class="card-soft" style="margin:0">
+                <b>案卷 2：发完新版，浏览器打开怎么还是“老款平台运营端”？</b>
+                <p style="margin:6px 0;font-size:13.5px">三个排查点按顺序点亮（不用写代码就能指挥 AI 3 分钟破案）：</p>
+                <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px">
+                  <div>1️⃣ <b>浏览器强缓存</b> → 开无痕窗口或 Ctrl+Shift+R 强刷，变新了就是浏览器缓存。</div>
+                  <div>2️⃣ <b>Nginx 指错旧目录</b> → 旧版 <code>apps/ops</code> 静态文件没清，Nginx 还指着旧门牌。</div>
+                  <div>3️⃣ <b>旧 Docker 容器没替换</b> → 镜像推上去了，但服务器还在跑昨天的旧容器。</div>
+                </div>
+              </div>`;
+          } else {
+            m12Body.innerHTML = `
+              <div class="card-soft" style="margin:0">
+                <b>案卷 3：宠物体重输 <code>6kg</code>，浏览器居然提示“请输入有效值 5.7 或 6.2”！</b>
+                <p style="margin:6px 0;font-size:13.5px">亲自试一下这个真实 HTML 坑（<code>min="0.2" step="0.5"</code>）：合法值变成 0.2, 0.7, ..., 5.2, 5.7, 6.2 —— 刚好跳过 6.0！</p>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-bad" id="m12-s1">模拟 min=0.2 + step=0.5 输 6</button>
+                  <button type="button" class="btn btn-sm btn-ok" id="m12-s2">正确修法：改 step="0.1" 或 step="any"</button>
+                </div>
+                <div id="m12-sout" style="margin-top:8px;font-size:13.5px;font-weight:700">点左按钮复现这个高频奇葩报错！</div>
+              </div>`;
+            document.getElementById("m12-s1").onclick = () => document.getElementById("m12-sout").innerHTML = `<span style="color:var(--bad)">❌ 报错：输入 6 无效，最接近的有效值是 5.7 和 6.2！（因为 0.2 + 11×0.5 = 5.7，+ 12×0.5 = 6.2）</span>`;
+            document.getElementById("m12-s2").onclick = () => document.getElementById("m12-sout").innerHTML = `<span style="color:var(--ok)">✅ 改用 step="0.1"（或 min="0"），6 / 5.7 / 6.2 全部丝滑通过！</span>`;
+          }
+        };
+        document.querySelectorAll("[data-m12-tab]").forEach(b => b.addEventListener("click", () => renderCase(b.dataset.m12Tab)));
+        renderCase("env");
+      }
+
+      // M1-3 Docker Deploy & Rollback
+      if (document.getElementById("m13-deploy")) {
+        const oldB = document.getElementById("m13-old"), newB = document.getElementById("m13-new"), msg = document.getElementById("m13-msg");
+        document.getElementById("m13-deploy").onclick = () => {
+          oldB.style.opacity = ".55"; oldB.style.borderColor = "var(--line)"; oldB.querySelector(".pill").textContent = "待命备份（随时可切回）"; oldB.querySelector(".pill").className = "pill";
+          newB.style.opacity = "1"; newB.style.border = "2px solid var(--ok)"; newB.querySelector(".pill").textContent = "运行中 · 正在接流量"; newB.querySelector(".pill").className = "pill ok";
+          msg.className = "callout ok"; msg.textContent = "✅ 新盒子 v1.1 探针 /ready 通过，Nginx 流量平滑切换完成，旧盒子 v1.0 保留在旁待命！";
+          recordActivity(true);
+        };
+        document.getElementById("m13-crash").onclick = () => {
+          newB.style.opacity = "1"; newB.style.border = "2px solid var(--bad)"; newB.querySelector(".pill").textContent = "🚨 异常崩溃 500"; newB.querySelector(".pill").className = "pill bad";
+          msg.className = "callout bad"; msg.textContent = "💥 新版本出现线上故障！别慌，千万别现修代码——立刻点绿色「↩️ 3秒原子回滚」！";
+        };
+        document.getElementById("m13-rollback").onclick = () => {
+          newB.style.opacity = ".45"; newB.style.borderColor = "var(--line)"; newB.querySelector(".pill").textContent = "已摘除下线"; newB.querySelector(".pill").className = "pill";
+          oldB.style.opacity = "1"; oldB.style.border = "2px solid var(--ok)"; oldB.querySelector(".pill").textContent = "已秒切回 · 恢复服务"; oldB.querySelector(".pill").className = "pill ok";
+          msg.className = "callout ok"; msg.textContent = "🛡️ 3 秒切回旧盒子 v1.0！用户零感知恢复，你可以从容在隔离分支排查 v1.1 的原因。";
+          burstConfetti();
+        };
+      }
+
+      // M2-1 Float & Migration
+      if (document.getElementById("m21-calc")) {
+        document.getElementById("m21-calc").onclick = () => {
+          document.getElementById("m21-float").innerHTML = `<b>❌ 小数“元”直接算</b><div style="color:var(--bad);font-weight:800;margin-top:5px">0.1 + 0.2 = ${0.1 + 0.2}</div><div style="font-size:12px;color:var(--muted)">日结对账差 1 分钱对不齐！</div>`;
+          document.getElementById("m21-int").innerHTML = `<b>✅ 整数“分”算账</b><div style="color:var(--ok);font-weight:800;margin-top:5px">10分 + 20分 = 30分 (0.30元)</div><div style="font-size:12px;color:var(--muted)">零浮点误差，全账守恒！</div>`;
+          recordActivity(true);
+        };
+        const paintMig = m => {
+          document.querySelectorAll("[data-m21-mig]").forEach(b => b.className = `chip-btn ${b.dataset.m21Mig === m ? (m === "bad" ? "on bad-c" : "on ok-c") : ""}`);
+          document.getElementById("m21-mig-box").innerHTML = m === "bad"
+            ? `<span style="color:var(--bad);font-weight:700">🚨 事故回放：</span>直接 <code>DROP COLUMN</code> 删旧列 → 老门店充值记录瞬间丢失，且正在跑的旧版本后端立刻全线报错！`
+            : `<span style="color:var(--ok);font-weight:700">🛡️ 零损三步：</span>第 1 步只加新列兼容老代码 → 第 2 步脚本搬运并核对老数据 100% 一致 → 第 3 步稳定运行 1 周后再删旧列！`;
+        };
+        document.querySelectorAll("[data-m21-mig]").forEach(b => b.onclick = () => paintMig(b.dataset.m21Mig));
+        paintMig("bad");
+      }
+
+      // M2-2 Idempotency Spam Click
+      if (document.getElementById("m22-spam")) {
+        let b1 = 500, b2 = 500;
+        const syncB = () => { document.getElementById("m22-b1").textContent = b1; document.getElementById("m22-b2").textContent = b2; };
+        document.getElementById("m22-spam").onclick = () => {
+          b1 = Math.max(0, b1 - 88 * 3);
+          b2 = Math.max(0, b2 - 88);
+          syncB();
+          document.getElementById("m22-l1").innerHTML = `<span style="color:var(--bad);font-weight:700">🚨 3 个请求全部执行！顾客被多扣 176 元，晚上找社区店主扯皮！</span>`;
+          document.getElementById("m22-l2").innerHTML = `<span style="color:var(--ok);font-weight:700">🛡️ 第 1 次扣 88 元成功；第 2、3 次携带同一幂等键，直接拦截返回原订单，一分不重扣！</span>`;
+          burstConfetti(); recordActivity(true);
+        };
+        document.getElementById("m22-reset").onclick = () => { b1 = 500; b2 = 500; syncB(); document.getElementById("m22-l1").textContent = "等待点击..."; document.getElementById("m22-l2").textContent = "等待点击..."; };
+      }
+
+      // M2-3 Tech Choice Scale
+      const m23s = document.getElementById("m23-slider");
+      if (m23s) {
+        const data = [
+          { lbl: "当前：1~500 家小门店（你的真实阶段）", rec: "<b>✅ 黄金架构：单体后端 + PostgreSQL</b><div style='font-size:13px;margin-top:5px'>1 台机器轻松扛住，0 分布式故障，AI 改代码和排障速度最快！</div>", trap: "<b>🚫 坚决砍掉：</b>微服务拆分、Kafka、Redis 集群、Kubernetes（纯属自我折磨）。" },
+          { lbl: "成长期：500~5,000 家门店", rec: "<b>✅ 温和加件：加 1 个只读缓存 + 定时任务队列</b><div style='font-size:13px;margin-top:5px'>只在实测慢查询处精准加索引或轻量缓存，依然保持清晰单体结构。</div>", trap: "<b>🚫 警惕：</b>没测出真实性能瓶颈前，依然不要盲目拆成 8 个微服务。" },
+          { lbl: "大厂规模：50,000+ 门店 / 团队 30 人+", rec: "<b>✅ 按业务团队拆服务 + 独立消息总线</b><div style='font-size:13px;margin-top:5px'>这时拆微服务解决的是“30 个程序员互相踩代码”的组织问题，不是单人早期该扛的债！</div>", trap: "<b>💡 老板顿悟：</b>大厂方案是给大厂团队用的，单人硬抄大厂方案 = 自己给自己套枷锁。" }
+        ];
+        const up23 = () => {
+          const d = data[Number(m23s.value) - 1];
+          document.getElementById("m23-scale-label").textContent = d.lbl;
+          document.getElementById("m23-rec").innerHTML = d.rec;
+          document.getElementById("m23-trap").innerHTML = d.trap;
+        };
+        m23s.addEventListener("input", up23); up23();
+      }
+
+      // M3-1 Visual Anatomy Live Toggle
+      const m31t = document.getElementById("m31-toggles");
+      if (m31t) {
+        const prev = document.getElementById("m31-preview");
+        const scoreEl = document.getElementById("m31-score");
+        m31t.querySelectorAll(".chip-btn").forEach(b => {
+          b.onclick = () => {
+            b.classList.toggle("on"); b.classList.toggle("ok-c", b.classList.contains("on"));
+            prev.classList.toggle(b.dataset.m31, b.classList.contains("on"));
+            const cnt = m31t.querySelectorAll(".chip-btn.on").length;
+            const sc = 30 + cnt * 15 + (cnt === 4 ? 2 : 0);
+            scoreEl.textContent = `当前审美分：${sc} 分${sc >= 90 ? "（✨ 专业高级感！）" : sc >= 60 ? "（明显变清爽）" : "（AI 默认模板）"}`;
+            scoreEl.className = `pill ${sc >= 90 ? "ok" : sc >= 60 ? "warn" : "bad"}`;
+            if (cnt === 4) { burstConfetti(); recordActivity(true); }
+          };
+        });
+      }
+
+      // M3-2 Three UI Locks
+      const m32l = document.getElementById("m32-locks");
+      if (m32l) {
+        const up32 = () => {
+          const cnt = m32l.querySelectorAll(".chip-btn.on").length;
+          const drift = [85, 55, 25, 5][cnt];
+          document.getElementById("m32-drift").textContent = `AI 跑偏概率：${drift}%`;
+          document.getElementById("m32-drift").className = `pill ${drift <= 10 ? "ok" : drift <= 30 ? "warn" : "bad"}`;
+          const bar = document.getElementById("m32-bar");
+          bar.style.transform = `scaleX(${drift / 100})`;
+          bar.style.background = drift <= 10 ? "var(--ok)" : drift <= 30 ? "var(--warn)" : "var(--bad)";
+          document.getElementById("m32-out").textContent = cnt === 3
+            ? "🔒 三把锁全扣上！AI 绝不可能再把“重做版式”理解成“只换蓝色皮肤”，10 分钟对齐不返工！"
+            : "逐一点击上方三把锁，看怎么把“重做版式 vs 换皮肤”的方向误解彻底锁死！";
+          if (cnt === 3) recordActivity(true);
+        };
+        m32l.querySelectorAll(".chip-btn").forEach(b => b.onclick = () => { b.classList.toggle("on"); b.classList.toggle("ok-c", b.classList.contains("on")); up32(); });
+        up32();
+      }
+
+      // M3-3 Motion Feel
+      if (document.getElementById("m33-b1")) {
+        const st = document.getElementById("m33-stage");
+        document.getElementById("m33-b1").onclick = () => { st.style.transition = "none"; st.style.transform = "scale(1)"; st.textContent = "😐 0ms 瞬变：干巴巴直接切换，毫无高级手感。"; };
+        document.getElementById("m33-b2").onclick = () => { st.style.transition = "transform 1.2s ease"; st.style.transform = "rotate(6deg) scale(1.06)"; st.textContent = "😵 1.2s 拖沓晃动：太慢太花哨，日常天天用会看吐！"; setTimeout(() => { st.style.transform = "none"; }, 1250); };
+        document.getElementById("m33-b3").onclick = () => { st.style.transition = "transform .22s var(--ease-spring)"; st.style.transform = "scale(1.03)"; st.textContent = "💎 220ms 物理微弹簧：干脆、克制、丝滑，这才是高质感交互！"; setTimeout(() => { st.style.transform = "none"; }, 230); recordActivity(true); };
+      }
+
+      // M4-1 Context Drift Tank
+      if (document.getElementById("m41-clear")) {
+        let load = 12;
+        const paint41 = note => {
+          load = Math.min(100, Math.max(10, load));
+          const iq = Math.max(18, 108 - load);
+          const bar = document.getElementById("m41-bar");
+          bar.style.transform = `scaleX(${load / 100})`;
+          bar.style.background = iq >= 75 ? "var(--ok)" : iq >= 48 ? "var(--warn)" : "var(--bad)";
+          const pill = document.getElementById("m41-iq");
+          pill.textContent = `AI 专注清晰度：${iq}%`;
+          pill.className = `pill ${iq >= 75 ? "ok" : iq >= 48 ? "warn" : "bad"}`;
+          document.getElementById("m41-msg").textContent = note;
+        };
+        document.getElementById("m41-add-err").onclick = () => { load += 24; paint41("⚠️ 塞入旧报错：AI 开始被前面失败的补丁思路带着跑偏！"); };
+        document.getElementById("m41-add-short").onclick = () => { load += 18; paint41("⚠️ 模糊短指令「全部去做」：AI 只能靠猜补全你没说清的边界，误差放大！"); };
+        document.getElementById("m41-add-mcp").onclick = () => { load += 28; paint41("🚨 塞满闲置工具说明书：办公桌堆爆，核心业务红线被淹没！"); };
+        document.getElementById("m41-clear").onclick = () => { load = 12; paint41("✨ 留下 15 行交接单 + /clear 重开干净窗口！AI 智商瞬间拉满回 96%！"); burstConfetti(); recordActivity(true); };
+      }
+
+      // M4-2 研发工作流平台 dual-layer-workflow Anatomy
+      if (document.getElementById("m42-play")) {
+        const nodes = [...document.querySelectorAll("#m42-nodes .flow-node")];
+        const info = document.getElementById("m42-info");
+        const details = [
+          "1. /req 需求层：只问清你要什么、竞品怎么做的、落成 PRD 契约——严禁在这层写业务代码！",
+          "2. 施工交接词（handoff.sh）：机械生成交接单，你复制点 /build 点火，彻底阻断两层互相污染。",
+          "3. /build 施工层：按波次（wave/N）稳步开发，每完成一波自动打 Git 回滚锚点，出错随时撤回。",
+          "4. SessionStart 钩子：每次重开窗口，系统自动读 state.md 恢复进度，并提示“还有几件事等你拍板”。",
+          "5. 八镜头只读深审：8 个只读审计员并行查安全/资金/并发，用前后 SHA-256 指纹机械锁死不准偷改代码。",
+          "6. 上线闸门：只要还有严重漏洞未清且没你的书面例外签字，直接拒绝放行上线！"
+        ];
+        nodes.forEach((n, i) => n.onclick = () => { nodes.forEach(x => x.classList.remove("active", "passed")); n.classList.add("active"); info.textContent = details[i]; });
+        document.getElementById("m42-play").onclick = () => {
+          clearTimers(); nodes.forEach(x => x.classList.remove("active", "passed"));
+          let s = 0;
+          const step = () => {
+            if (s > 0) { nodes[s - 1].classList.remove("active"); nodes[s - 1].classList.add("passed"); }
+            if (s >= nodes.length) { clearTimers(); burstConfetti(); return; }
+            nodes[s].classList.add("active"); info.textContent = details[s]; s++;
+          };
+          step(); addInterval(step, isMotionEnabled() ? 800 : 280); recordActivity(true);
+        };
+      }
+
+      // M4-3 Eval Comparison
+      const m43b = document.getElementById("m43-body");
+      if (m43b) {
+        const show43 = mode => {
+          document.querySelectorAll("[data-m43]").forEach(b => b.className = `chip-btn ${b.dataset.m43 === mode ? (mode === "self" ? "on bad-c" : "on ok-c") : ""}`);
+          m43b.innerHTML = mode === "self"
+            ? `<div class="card-soft" style="margin:0"><b style="color:var(--bad)">❌ 同窗口自评（商业互吹）</b><div style="font-size:13.5px;margin:6px 0">干活的模型自己打 <b>9.3 / 10</b>，却漏掉 3 个隐蔽漏洞并悄悄关掉了全局 eslint 规则。</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(.93);background:var(--bad)"></div></div><div style="font-size:12px;color:var(--muted)">虚高自评：93%（但真实质量没尺子量！）</div></div>`
+            : `<div class="card-soft" style="margin:0"><b style="color:var(--ok)">✅ 真实 D3 对照 Eval 实验（真尺子！）</b><div style="font-size:13.5px;margin:6px 0">同一套 14 轮考卷，<b>关掉插件只拿 23/62 分（37%）</b>，<b>打开插件拿到 62/62 分（100%）</b>，并且植入 4 个真漏洞抓出 4/4！</div>
+               <div style="font-size:12px;margin-top:6px">关技能（Without）：23/62</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(.37);background:var(--warn)"></div></div>
+               <div style="font-size:12px">开技能（With）：62/62</div><div class="meter-track"><div class="meter-fill" style="transform:scaleX(1);background:var(--ok)"></div></div></div>`;
+        };
+        document.querySelectorAll("[data-m43]").forEach(b => b.onclick = () => { show43(b.dataset.m43); recordActivity(true); });
+        show43("self");
+      }
+
+      // M5-1 Multi-Agent Sandbox
+      if (document.getElementById("m51-naked")) {
+        const sum = document.getElementById("m51-summary");
+        const resetLanes = () => {
+          for (let i = 0; i < 4; i++) {
+            document.getElementById(`lane-${i}`).className = "lane-box";
+            document.getElementById(`lbar-${i}`).style.transform = "scaleX(.06)";
+            document.getElementById(`lbar-${i}`).style.background = "var(--info)";
+            document.getElementById(`ltxt-${i}`).textContent = "启动中...";
+          }
+        };
+        document.getElementById("m51-naked").onclick = () => {
+          clearTimers(); resetLanes();
+          const errs = [
+            "💥 与 Worker 2 同时改 TopNav.tsx，代码互相覆盖！",
+            "💥 Git 冲突死锁，开始疯狂重试第 8 次烧额度！",
+            "💥 没跑禁词脚本，产出满篇“全链路赋能”黑话！",
+            "💥 直接往 main 分支强推了半成品，把线上弄炸！"
+          ];
+          let i = 0;
+          const run = () => {
+            if (i >= 4) { clearTimers(); sum.className = "callout bad"; sum.textContent = "🚨 裸跑结局：4 个 Agent 在同一个目录互相踩脚、死循环烧钱、污染主干——这就是你以前不敢碰全自动的原因！现在点绿色按钮看怎么治它！"; return; }
+            document.getElementById(`lane-${i}`).classList.add("crash");
+            document.getElementById(`lbar-${i}`).style.transform = "scaleX(.72)";
+            document.getElementById(`lbar-${i}`).style.background = "var(--bad)";
+            document.getElementById(`ltxt-${i}`).textContent = errs[i];
+            i++;
+          };
+          run(); addInterval(run, isMotionEnabled() ? 480 : 180);
+        };
+        document.getElementById("m51-safe").onclick = () => {
+          clearTimers(); resetLanes();
+          const oks = [
+            "✅ 独立 Worktree + code_gate + 58单测全绿 → 待收菜",
+            "✅ 独立目录 + content_linter 0错误 → 待收菜",
+            "✅ 查 archive 去重 + 3:4 卡片零溢出 → 待收菜",
+            "✅ 授权令限 3 次重试 + 只读校验通过 → 待收菜"
+          ];
+          let i = 0;
+          const run = () => {
+            if (i >= 4) { clearTimers(); burstConfetti(); sum.className = "callout ok"; sum.textContent = "🏆 隔离工厂结局：4 个 Worker 互不干扰并行交卷，主干 main 零污染，所有低级错已被机器门禁短路，你早上花 15 分钟统一签字收菜！"; return; }
+            document.getElementById(`lane-${i}`).classList.add("safe");
+            document.getElementById(`lbar-${i}`).style.transform = "scaleX(1)";
+            document.getElementById(`lbar-${i}`).style.background = "var(--ok)";
+            document.getElementById(`ltxt-${i}`).textContent = oks[i];
+            i++;
+          };
+          run(); addInterval(run, isMotionEnabled() ? 480 : 180); recordActivity(true);
+        };
+      }
+
+      // M5-2 Human-AI Triage
+      document.querySelectorAll("[data-tri]").forEach(b => {
+        b.onclick = () => { state.triageAns[b.dataset.tri] = b.dataset.v; recordActivity(true); renderStage(); };
+      });
+
+      // M5-3 Grand Master Loop
+      if (document.getElementById("m53-run")) {
+        const nodes = [...document.querySelectorAll("#m53-nodes .flow-node")];
+        const msg = document.getElementById("m53-msg");
+        const texts = [
+          "1. 你用大白话写清目标、范围和红线（不再发模糊的“全部去做”）。",
+          "2. 工厂自动签发不可变 Mandate：写死独立分支、只允许动的目录、最多重试 3 次。",
+          "3. 多个 Worker 在各自独立 Worktree 房间夜间并行干活，互不撞车。",
+          "4. 先过纯 Python 机器硬门禁（typecheck + 单测 + 禁词），有错直接短路打回不花冤枉钱。",
+          "5. 全新上下文的只读评审官对照成品打分，逐条附文件行号证据，杜绝商业互吹。",
+          "6. 次日早上你花 15 分钟统一收菜：绿灯签字合并，红灯拍板决策，新踩的坑沉淀 1 行进规则永久免疫！"
+        ];
+        document.getElementById("m53-run").onclick = () => {
+          clearTimers(); nodes.forEach(x => x.classList.remove("active", "passed"));
+          let s = 0;
+          const step = () => {
+            if (s > 0) { nodes[s - 1].classList.remove("active"); nodes[s - 1].classList.add("passed"); }
+            if (s >= nodes.length) { clearTimers(); burstConfetti(); return; }
+            nodes[s].classList.add("active"); msg.textContent = texts[s]; s++;
+          };
+          step(); addInterval(step, isMotionEnabled() ? 750 : 250); recordActivity(true);
+        };
+      }
+    }
+
+    // ==================== MAIN RENDER & BINDINGS ====================
+    function renderStage() {
+      clearTimers();
+      const stage = document.getElementById("app-stage");
+      if (state.view === "home") stage.innerHTML = renderHome();
+      else if (state.view === "map") stage.innerHTML = renderMapView();
+      else if (state.view === "mod") stage.innerHTML = renderModuleDetail();
+      else if (state.view === "boss") stage.innerHTML = renderBossView();
+      else if (state.view === "quiz") stage.innerHTML = renderQuizView();
+      else if (state.view === "habit") stage.innerHTML = renderHabitView();
+
+      document.querySelectorAll("[data-go-mod]").forEach(b => b.addEventListener("click", () => navigate("mod", b.dataset.goMod)));
+      document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.nav)));
+      document.querySelectorAll("[data-go-quiz]").forEach(b => b.addEventListener("click", () => { loadQuizPool(b.dataset.goQuiz); navigate("quiz"); }));
+
+      const modDone = document.getElementById("btn-mod-done");
+      if (modDone) {
+        modDone.onclick = () => {
+          const id = modDone.dataset.mid;
+          const i = state.doneMods.indexOf(id);
+          if (i === -1) { state.doneMods.push(id); recordActivity(true); burstConfetti(); showToast(`🎉 通关 ${id}！雷达能力已扩展！`); }
+          else { state.doneMods.splice(i, 1); save(); showToast(`已取消 ${id} 完成标记`); }
+          renderStage();
+        };
+      }
+
+      // Boss Simulator events
+      document.querySelectorAll("[data-boss-i]").forEach(b => b.onclick = () => { bossIdx = Number(b.dataset.bossI); renderStage(); });
+      document.querySelectorAll("[data-boss-pick]").forEach(b => {
+        b.onclick = () => {
+          const c = BOSS_CASES[bossIdx];
+          const p = Number(b.dataset.bossPick);
+          const ok = c.opts[p].ok;
+          state.bossSolved[c.id] = { picked: p, ok };
+          recordActivity(true);
+          if (ok) burstConfetti();
+          renderStage();
+        };
+      });
+      const copyBoss = document.getElementById("btn-copy-boss-ask");
+      if (copyBoss) copyBoss.onclick = () => copyText(BOSS_CASES[bossIdx].ask, "📋 已复制老板反问句！");
+      const nextBoss = document.getElementById("btn-boss-next");
+      if (nextBoss) nextBoss.onclick = () => { bossIdx = (bossIdx + 1) % BOSS_CASES.length; renderStage(); };
+
+      // Quiz events
+      document.querySelectorAll("[data-qmode]").forEach(b => b.onclick = () => { loadQuizPool(b.dataset.qmode); renderStage(); });
+      document.querySelectorAll("[data-qpick]").forEach(b => {
+        b.onclick = () => {
+          const q = quizPool[quizCur];
+          const p = Number(b.dataset.qpick);
+          const ok = p === q.ans;
+          quizSession[q.id] = p;
+          state.quizAnswers[q.id] = { picked: p, ok };
+          if (ok) state.mistakes = state.mistakes.filter(x => x !== q.id);
+          else if (!state.mistakes.includes(q.id)) state.mistakes.push(q.id);
+          recordActivity(true);
+          renderStage();
+        };
+      });
+      const qNext = document.getElementById("btn-q-next");
+      if (qNext) qNext.onclick = () => {
+        if (quizCur + 1 < quizPool.length) { quizCur++; renderStage(); }
+        else { burstConfetti(); quizPool = []; renderStage(); showToast("🏁 本轮闪电刷题完成！"); }
+      };
+
+      // Habit, prompts & notes
+      document.querySelectorAll("[data-copy-p]").forEach(b => b.onclick = () => {
+        const it = QUICK_PROMPTS.find(x => x.id === b.dataset.copyP);
+        if (it) copyText(it.text, `📋 已复制：${it.title}`);
+      });
+      const hb = document.getElementById("btn-habit-checkin");
+      if (hb) hb.onclick = () => { recordActivity(false); renderStage(); };
+      const sn = document.getElementById("btn-save-note");
+      if (sn) sn.onclick = () => {
+        const t = document.getElementById("note-ta").value.trim();
+        if (!t) return showToast("先写一句话吧");
+        state.notes.unshift({ id: String(Date.now()), date: todayStr(0), text: t });
+        recordActivity(false); renderStage();
+      };
+      document.querySelectorAll("[data-del-n]").forEach(b => b.onclick = () => { state.notes = state.notes.filter(x => x.id !== b.dataset.delN); save(); renderStage(); });
+      const cc2 = document.getElementById("btn-coach-copy2");
+      if (cc2) cc2.onclick = copyCoachReport;
+
+      bindPlaygrounds();
+      syncChrome();
+    }
+
+    // ==================== DIALOG, THEME, MOTION & SYNC ====================
+    const dlg = document.getElementById("settings-dialog");
+    function copyCoachReport() {
+      const bOk = Object.values(state.bossSolved).filter(x => x.ok).length;
+      const qOk = Object.values(state.quizAnswers).filter(x => x.ok).length;
+      const txt = [
+        "【多 Agent 工厂总设计师 · 进度战报】",
+        `日期：${todayStr(0)} | 段位：${computeRank()} | 连卡：${getStreak()} 天`,
+        `五阶段动画课：${state.doneMods.length}/15（已通：${state.doneMods.join(", ") || "暂无"}）`,
+        `老板拍板模拟：${bOk}/10 | 题库掌握：${qOk}/15 | 错题本：${state.mistakes.join(", ") || "已清空"}`,
+        `最新复盘：${state.notes[0]?.text || "暂无"}`,
+        "请按我的薄弱阶段和错题，继续用弹窗选项考我或给我加新案卷！"
+      ].join("\n");
+      copyText(txt, "📋 已复制学习战报！直接贴给 AI 教练即可");
+    }
+
+    function applyTheme(mode) {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      if (mode === "system") { meta.content = "light dark"; try { localStorage.removeItem(SCHEME_KEY); } catch (_) {} }
+      else { meta.content = mode; try { localStorage.setItem(SCHEME_KEY, mode); } catch (_) {} }
+      syncThemeBtns();
+    }
+    function syncThemeBtns() {
+      let cur = "system";
+      try { const s = localStorage.getItem(SCHEME_KEY); if (s === "light" || s === "dark") cur = s; } catch (_) {}
+      document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scheme === cur)));
+    }
+    document.querySelectorAll("#theme-seg .seg-btn").forEach(b => b.onclick = () => applyTheme(b.dataset.scheme));
+    document.querySelectorAll("#motion-seg .seg-btn").forEach(b => b.onclick = () => { setMotionPref(b.dataset.mpref); showToast(isMotionEnabled() ? "✨ 已开启动效演示" : "⏸ 已切换静心无动效模式"); });
+
+    const toggleMotionQuick = () => {
+      const next = isMotionEnabled() ? "off" : "on";
+      setMotionPref(next);
+      showToast(next === "on" ? "✨ 已开启全套科普动画演示" : "⏸ 已暂停页面动画");
+    };
+    document.getElementById("btn-motion-desk").onclick = toggleMotionQuick;
+    document.getElementById("btn-motion-mob").onclick = toggleMotionQuick;
+    document.getElementById("btn-enable-motion-now").onclick = () => { setMotionPref("on"); burstConfetti(); showToast("✨ 已开启流畅科普动画演示！"); };
+
+    window.addEventListener("storage", e => {
+      if (e.key === SCHEME_KEY) {
+        document.querySelector('meta[name="color-scheme"]').content = (e.newValue === "light" || e.newValue === "dark") ? e.newValue : "light dark";
+        syncThemeBtns();
+      }
+    });
+
+    const openDlg = () => { syncThemeBtns(); syncMotionUI(); dlg.showModal(); };
+    document.getElementById("btn-settings-desk").onclick = openDlg;
+    document.getElementById("btn-settings-mob").onclick = openDlg;
+    dlg.addEventListener("close", () => { dlg.returnValue = ""; });
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const out = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+      let pOut = false;
+      dlg.addEventListener("pointerdown", e => { pOut = out(e, dlg); });
+      dlg.addEventListener("pointerup", e => { if (pOut && out(e, dlg)) dlg.close(); });
+    }
+
+    document.getElementById("btn-export-json").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const u = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = u; a.download = `factory-academy-${todayStr(0)}.json`; a.click(); URL.revokeObjectURL(u);
+      showToast("📤 进度已导出为 JSON");
+    };
+    document.getElementById("input-import-json").onchange = e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = { ...defaultState(), ...JSON.parse(r.result) }; save(); renderStage(); dlg.close(); showToast("📥 进度导入成功！"); }
+        catch (_) { showToast("JSON 格式不对，导入失败"); }
+      };
+      r.readAsText(f); e.target.value = "";
+    };
+    document.getElementById("btn-copy-coach").onclick = copyCoachReport;
+
+    document.querySelectorAll("#desktop-nav [data-view], #mobile-nav [data-view]").forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.view === "quiz" && !quizPool.length) loadQuizPool("daily");
+        navigate(b.dataset.view);
+      };
+    });
+    document.getElementById("btn-checkin-desk").onclick = () => { recordActivity(false); renderStage(); };
+
+    if (!CSS.supports("animation-timeline", "scroll()")) {
+      const bar = document.getElementById("scroll-progress");
+      window.addEventListener("scroll", () => {
+        const m = document.documentElement.scrollHeight - window.innerHeight;
+        bar.style.transform = `scaleX(${m > 0 ? Math.min(1, Math.max(0, window.scrollY / m)) : 0})`;
+      }, { passive: true });
+    }
+
+    renderStage();
+  })();
+  </script>
+</body>
+</html>
